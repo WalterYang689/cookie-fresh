@@ -156,3 +156,70 @@ test("switches: only per-service, QX per-service snippets, no residue", () => {
   assert.strictEqual(pats.length, 16);
   for (const pat of pats) assert.doesNotThrow(() => new RegExp(pat), pat);
 });
+
+// 薅不停专属链接 haobuting_link：填了点击通知打开对应脚本页，不填不变，填错不跳
+const LINK = "https://haobuting.example.com/?r=tok12345";
+
+test("Loon 填专属链接：通知同时带 clipboard 与 openUrl 直达脚本页", async () => {
+  const { notes } = await runCapture({ $loon: "3.5.1", $request: jdReq, $argument: { haobuting_link: LINK } });
+  const n = notes.find((x) => x.o && x.o.openUrl);
+  assert.ok(n, "应有 openUrl 通知");
+  assert.strictEqual(n.o.openUrl, LINK + "&s=jd");
+  assert.match(n.o.clipboard, /pt_pin=jd_testpin/);
+  assert.match(n.b, /复制并打开薅不停/);
+});
+
+test("QX 持久化键专属链接：update-pasteboard 与 open-url 并存", async () => {
+  const { notes } = await runCapture({
+    $task: { fetch: () => Promise.reject(new Error("x")) }, $request: jdReq,
+    $prefs: { valueForKey: (k) => (k === "haobuting_link" ? LINK : null), setValueForKey: () => true }
+  });
+  const n = notes.find((x) => x.o && x.o["open-url"]);
+  assert.ok(n, "应有 open-url 通知");
+  assert.strictEqual(n.o["open-url"], LINK + "&s=jd");
+  assert.match(n.o["update-pasteboard"], /pt_pin=jd_testpin/);
+});
+
+test("Surge 参数串专属链接排最后带 & 不切碎，点击改 open-url", async () => {
+  const { notes } = await runCapture({
+    $environment: { "surge-version": "5.0" }, $request: jdReq,
+    $argument: "jd_enable=true&haobuting_link=" + LINK + "&x=1"
+  });
+  const n = notes.find((x) => x.o && x.o.action === "open-url");
+  assert.ok(n, "应有 open-url 通知");
+  assert.strictEqual(n.o.url, LINK + "&x=1&s=jd");
+  assert.match(n.b, /打开薅不停（凭证在脚本日志里复制）/);
+});
+
+test("专属链接填错格式：不跳转，通知提示检查参数，复制照常", async () => {
+  const { notes } = await runCapture({ $loon: "3.5.1", $request: jdReq, $argument: { haobuting_link: "http://example.com/?r=tok12345" } });
+  assert.ok(notes.every((x) => !(x.o && x.o.openUrl)), "不应跳转");
+  assert.ok(notes.some((x) => /格式不对/.test(x.b)), "应提示格式不对");
+  assert.ok(notes.some((x) => x.o && x.o.clipboard), "复制照常");
+});
+
+test("没填专属链接行为不变：只有 clipboard 无 openUrl", async () => {
+  const { notes } = await runCapture({ $loon: "3.5.1", $request: jdReq, $argument: { haobuting_link: "" } });
+  assert.ok(notes.every((x) => !(x.o && x.o.openUrl)));
+  assert.ok(notes.some((x) => x.o && x.o.clipboard && /点击通知复制数据/.test(x.b)));
+});
+
+test("Egern 填专属链接：通知 action openUrl", async () => {
+  const notes = [];
+  const store = {};
+  const headers = new Map([["cookie", "pt_key=AAJk;pt_pin=jd_testpin;"], ["user-agent", "jdapp;iPhone"]]);
+  const ctx = {
+    request: { url: jdReq.url, method: "POST",
+      headers: { forEach: (fn) => headers.forEach((v, k) => fn(v, k)) },
+      text: async () => "" },
+    env: { haobuting_link: LINK },
+    storage: { get: (k) => store[k], set: (k, v) => { store[k] = v; } },
+    notify: (n) => notes.push(n),
+    http: { get: async () => { throw new Error("offline"); }, post: async () => { throw new Error("offline"); } }
+  };
+  const mod = await import("../scripts/egern.js?link=1");
+  await mod.default(ctx);
+  const n = notes.find((x) => x.action && x.action.type === "openUrl");
+  assert.ok(n, "应有 openUrl 动作");
+  assert.strictEqual(n.action.url, LINK + "&s=jd");
+});

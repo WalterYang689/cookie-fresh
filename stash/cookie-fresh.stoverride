@@ -1,7 +1,11 @@
 name: CookieFresh 更新凭证
-desc: 抓到凭证发通知，点击通知复制，粘贴到薅不停续期。不直连任何面板，凭证只在本机。 V1.1.1
+desc: 抓到凭证发通知，点击通知复制，粘贴到薅不停续期；参数 haobuting_link 填薅不停专属链接后点击通知打开对应脚本页。不直连任何面板，凭证只在本机。 V1.2.0
 arguments-version: 1
 arguments:
+  haobuting_link:
+    type: input
+    title: 薅不停专属链接
+    description: 填自己的薅不停专属链接（https://…/?r=令牌）后，点击通知打开薅不停对应脚本页粘贴续期；不填点击通知复制，行为不变
   jd_enable:
     type: switch
     title: 京东
@@ -86,97 +90,97 @@ http:
       type: request
       require-body: true
       timeout: 30
-      argument: '{"jd_enable":${args.jd_enable|json},"geely_enable":${args.geely_enable|json},"kkwp_enable":${args.kkwp_enable|json},"gqsh_enable":${args.gqsh_enable|json},"hshtl_enable":${args.hshtl_enable|json},"wt_enable":${args.wt_enable|json},"ydyp_enable":${args.ydyp_enable|json},"bilibili_enable":${args.bilibili_enable|json},"aliyun_enable":${args.aliyun_enable|json},"doubao_enable":${args.doubao_enable|json},"bodian_enable":${args.bodian_enable|json},"kugou_enable":${args.kugou_enable|json},"wedome_enable":${args.wedome_enable|json}}'
+      argument: '{"jd_enable":${args.jd_enable|json},"geely_enable":${args.geely_enable|json},"kkwp_enable":${args.kkwp_enable|json},"gqsh_enable":${args.gqsh_enable|json},"hshtl_enable":${args.hshtl_enable|json},"wt_enable":${args.wt_enable|json},"ydyp_enable":${args.ydyp_enable|json},"bilibili_enable":${args.bilibili_enable|json},"aliyun_enable":${args.aliyun_enable|json},"doubao_enable":${args.doubao_enable|json},"bodian_enable":${args.bodian_enable|json},"kugou_enable":${args.kugou_enable|json},"wedome_enable":${args.wedome_enable|json},"haobuting_link":${args.haobuting_link|json}}'
     - name: capture
       match: ^https://qiwei-front\.jdl\.com/jingxiaoge/lottery/(signIn|join)
       type: request
       require-body: true
       timeout: 30
-      argument: '{"jd_enable":${args.jd_enable|json},"geely_enable":${args.geely_enable|json},"kkwp_enable":${args.kkwp_enable|json},"gqsh_enable":${args.gqsh_enable|json},"hshtl_enable":${args.hshtl_enable|json},"wt_enable":${args.wt_enable|json},"ydyp_enable":${args.ydyp_enable|json},"bilibili_enable":${args.bilibili_enable|json},"aliyun_enable":${args.aliyun_enable|json},"doubao_enable":${args.doubao_enable|json},"bodian_enable":${args.bodian_enable|json},"kugou_enable":${args.kugou_enable|json},"wedome_enable":${args.wedome_enable|json}}'
+      argument: '{"jd_enable":${args.jd_enable|json},"geely_enable":${args.geely_enable|json},"kkwp_enable":${args.kkwp_enable|json},"gqsh_enable":${args.gqsh_enable|json},"hshtl_enable":${args.hshtl_enable|json},"wt_enable":${args.wt_enable|json},"ydyp_enable":${args.ydyp_enable|json},"bilibili_enable":${args.bilibili_enable|json},"aliyun_enable":${args.aliyun_enable|json},"doubao_enable":${args.doubao_enable|json},"bodian_enable":${args.bodian_enable|json},"kugou_enable":${args.kugou_enable|json},"wedome_enable":${args.wedome_enable|json},"haobuting_link":${args.haobuting_link|json}}'
     - name: capture
       match: ^https://app\.geely\.com/api/
       type: request
       require-body: false
       timeout: 30
-      argument: '{"jd_enable":${args.jd_enable|json},"geely_enable":${args.geely_enable|json},"kkwp_enable":${args.kkwp_enable|json},"gqsh_enable":${args.gqsh_enable|json},"hshtl_enable":${args.hshtl_enable|json},"wt_enable":${args.wt_enable|json},"ydyp_enable":${args.ydyp_enable|json},"bilibili_enable":${args.bilibili_enable|json},"aliyun_enable":${args.aliyun_enable|json},"doubao_enable":${args.doubao_enable|json},"bodian_enable":${args.bodian_enable|json},"kugou_enable":${args.kugou_enable|json},"wedome_enable":${args.wedome_enable|json}}'
+      argument: '{"jd_enable":${args.jd_enable|json},"geely_enable":${args.geely_enable|json},"kkwp_enable":${args.kkwp_enable|json},"gqsh_enable":${args.gqsh_enable|json},"hshtl_enable":${args.hshtl_enable|json},"wt_enable":${args.wt_enable|json},"ydyp_enable":${args.ydyp_enable|json},"bilibili_enable":${args.bilibili_enable|json},"aliyun_enable":${args.aliyun_enable|json},"doubao_enable":${args.doubao_enable|json},"bodian_enable":${args.bodian_enable|json},"kugou_enable":${args.kugou_enable|json},"wedome_enable":${args.wedome_enable|json},"haobuting_link":${args.haobuting_link|json}}'
     - name: capture
       match: ^https://drive-(m|member)\.quark\.cn/1/clouddrive/capacity/growth
       type: request
       require-body: false
       timeout: 30
-      argument: '{"jd_enable":${args.jd_enable|json},"geely_enable":${args.geely_enable|json},"kkwp_enable":${args.kkwp_enable|json},"gqsh_enable":${args.gqsh_enable|json},"hshtl_enable":${args.hshtl_enable|json},"wt_enable":${args.wt_enable|json},"ydyp_enable":${args.ydyp_enable|json},"bilibili_enable":${args.bilibili_enable|json},"aliyun_enable":${args.aliyun_enable|json},"doubao_enable":${args.doubao_enable|json},"bodian_enable":${args.bodian_enable|json},"kugou_enable":${args.kugou_enable|json},"wedome_enable":${args.wedome_enable|json}}'
+      argument: '{"jd_enable":${args.jd_enable|json},"geely_enable":${args.geely_enable|json},"kkwp_enable":${args.kkwp_enable|json},"gqsh_enable":${args.gqsh_enable|json},"hshtl_enable":${args.hshtl_enable|json},"wt_enable":${args.wt_enable|json},"ydyp_enable":${args.ydyp_enable|json},"bilibili_enable":${args.bilibili_enable|json},"aliyun_enable":${args.aliyun_enable|json},"doubao_enable":${args.doubao_enable|json},"bodian_enable":${args.bodian_enable|json},"kugou_enable":${args.kugou_enable|json},"wedome_enable":${args.wedome_enable|json},"haobuting_link":${args.haobuting_link|json}}'
     - name: capture
       match: ^https://apigw\.zzgqsh\.com/mapp/req/customer\.(signInList|taskGroup)
       type: request
       require-body: false
       timeout: 30
-      argument: '{"jd_enable":${args.jd_enable|json},"geely_enable":${args.geely_enable|json},"kkwp_enable":${args.kkwp_enable|json},"gqsh_enable":${args.gqsh_enable|json},"hshtl_enable":${args.hshtl_enable|json},"wt_enable":${args.wt_enable|json},"ydyp_enable":${args.ydyp_enable|json},"bilibili_enable":${args.bilibili_enable|json},"aliyun_enable":${args.aliyun_enable|json},"doubao_enable":${args.doubao_enable|json},"bodian_enable":${args.bodian_enable|json},"kugou_enable":${args.kugou_enable|json},"wedome_enable":${args.wedome_enable|json}}'
+      argument: '{"jd_enable":${args.jd_enable|json},"geely_enable":${args.geely_enable|json},"kkwp_enable":${args.kkwp_enable|json},"gqsh_enable":${args.gqsh_enable|json},"hshtl_enable":${args.hshtl_enable|json},"wt_enable":${args.wt_enable|json},"ydyp_enable":${args.ydyp_enable|json},"bilibili_enable":${args.bilibili_enable|json},"aliyun_enable":${args.aliyun_enable|json},"doubao_enable":${args.doubao_enable|json},"bodian_enable":${args.bodian_enable|json},"kugou_enable":${args.kugou_enable|json},"wedome_enable":${args.wedome_enable|json},"haobuting_link":${args.haobuting_link|json}}'
     - name: capture
       match: ^https://app\.szhsbwc\.top/admin\.php/api/User/index
       type: response
       require-body: true
       timeout: 30
-      argument: '{"jd_enable":${args.jd_enable|json},"geely_enable":${args.geely_enable|json},"kkwp_enable":${args.kkwp_enable|json},"gqsh_enable":${args.gqsh_enable|json},"hshtl_enable":${args.hshtl_enable|json},"wt_enable":${args.wt_enable|json},"ydyp_enable":${args.ydyp_enable|json},"bilibili_enable":${args.bilibili_enable|json},"aliyun_enable":${args.aliyun_enable|json},"doubao_enable":${args.doubao_enable|json},"bodian_enable":${args.bodian_enable|json},"kugou_enable":${args.kugou_enable|json},"wedome_enable":${args.wedome_enable|json}}'
+      argument: '{"jd_enable":${args.jd_enable|json},"geely_enable":${args.geely_enable|json},"kkwp_enable":${args.kkwp_enable|json},"gqsh_enable":${args.gqsh_enable|json},"hshtl_enable":${args.hshtl_enable|json},"wt_enable":${args.wt_enable|json},"ydyp_enable":${args.ydyp_enable|json},"bilibili_enable":${args.bilibili_enable|json},"aliyun_enable":${args.aliyun_enable|json},"doubao_enable":${args.doubao_enable|json},"bodian_enable":${args.bodian_enable|json},"kugou_enable":${args.kugou_enable|json},"wedome_enable":${args.wedome_enable|json},"haobuting_link":${args.haobuting_link|json}}'
     - name: capture
       match: ^https://api\.wetalkapp\.com/app/(queryBalanceAndBonus|getProfile|getInviteCode|queryInviteInfo)
       type: request
       require-body: true
       timeout: 30
-      argument: '{"jd_enable":${args.jd_enable|json},"geely_enable":${args.geely_enable|json},"kkwp_enable":${args.kkwp_enable|json},"gqsh_enable":${args.gqsh_enable|json},"hshtl_enable":${args.hshtl_enable|json},"wt_enable":${args.wt_enable|json},"ydyp_enable":${args.ydyp_enable|json},"bilibili_enable":${args.bilibili_enable|json},"aliyun_enable":${args.aliyun_enable|json},"doubao_enable":${args.doubao_enable|json},"bodian_enable":${args.bodian_enable|json},"kugou_enable":${args.kugou_enable|json},"wedome_enable":${args.wedome_enable|json}}'
+      argument: '{"jd_enable":${args.jd_enable|json},"geely_enable":${args.geely_enable|json},"kkwp_enable":${args.kkwp_enable|json},"gqsh_enable":${args.gqsh_enable|json},"hshtl_enable":${args.hshtl_enable|json},"wt_enable":${args.wt_enable|json},"ydyp_enable":${args.ydyp_enable|json},"bilibili_enable":${args.bilibili_enable|json},"aliyun_enable":${args.aliyun_enable|json},"doubao_enable":${args.doubao_enable|json},"bodian_enable":${args.bodian_enable|json},"kugou_enable":${args.kugou_enable|json},"wedome_enable":${args.wedome_enable|json},"haobuting_link":${args.haobuting_link|json}}'
     - name: capture
       match: ^https://api\.wetalkapp\.com/app/getInviteCode
       type: response
       require-body: true
       timeout: 30
-      argument: '{"jd_enable":${args.jd_enable|json},"geely_enable":${args.geely_enable|json},"kkwp_enable":${args.kkwp_enable|json},"gqsh_enable":${args.gqsh_enable|json},"hshtl_enable":${args.hshtl_enable|json},"wt_enable":${args.wt_enable|json},"ydyp_enable":${args.ydyp_enable|json},"bilibili_enable":${args.bilibili_enable|json},"aliyun_enable":${args.aliyun_enable|json},"doubao_enable":${args.doubao_enable|json},"bodian_enable":${args.bodian_enable|json},"kugou_enable":${args.kugou_enable|json},"wedome_enable":${args.wedome_enable|json}}'
+      argument: '{"jd_enable":${args.jd_enable|json},"geely_enable":${args.geely_enable|json},"kkwp_enable":${args.kkwp_enable|json},"gqsh_enable":${args.gqsh_enable|json},"hshtl_enable":${args.hshtl_enable|json},"wt_enable":${args.wt_enable|json},"ydyp_enable":${args.ydyp_enable|json},"bilibili_enable":${args.bilibili_enable|json},"aliyun_enable":${args.aliyun_enable|json},"doubao_enable":${args.doubao_enable|json},"bodian_enable":${args.bodian_enable|json},"kugou_enable":${args.kugou_enable|json},"wedome_enable":${args.wedome_enable|json},"haobuting_link":${args.haobuting_link|json}}'
     - name: capture
       match: ^https://user-njs\.yun\.139\.com/user/
       type: request
       require-body: false
       timeout: 30
-      argument: '{"jd_enable":${args.jd_enable|json},"geely_enable":${args.geely_enable|json},"kkwp_enable":${args.kkwp_enable|json},"gqsh_enable":${args.gqsh_enable|json},"hshtl_enable":${args.hshtl_enable|json},"wt_enable":${args.wt_enable|json},"ydyp_enable":${args.ydyp_enable|json},"bilibili_enable":${args.bilibili_enable|json},"aliyun_enable":${args.aliyun_enable|json},"doubao_enable":${args.doubao_enable|json},"bodian_enable":${args.bodian_enable|json},"kugou_enable":${args.kugou_enable|json},"wedome_enable":${args.wedome_enable|json}}'
+      argument: '{"jd_enable":${args.jd_enable|json},"geely_enable":${args.geely_enable|json},"kkwp_enable":${args.kkwp_enable|json},"gqsh_enable":${args.gqsh_enable|json},"hshtl_enable":${args.hshtl_enable|json},"wt_enable":${args.wt_enable|json},"ydyp_enable":${args.ydyp_enable|json},"bilibili_enable":${args.bilibili_enable|json},"aliyun_enable":${args.aliyun_enable|json},"doubao_enable":${args.doubao_enable|json},"bodian_enable":${args.bodian_enable|json},"kugou_enable":${args.kugou_enable|json},"wedome_enable":${args.wedome_enable|json},"haobuting_link":${args.haobuting_link|json}}'
     - name: capture
       match: ^https://(mrp|m)\.mcloud\.139\.com/ycloud/signin/page/receiveV3
       type: request
       require-body: true
       timeout: 30
-      argument: '{"jd_enable":${args.jd_enable|json},"geely_enable":${args.geely_enable|json},"kkwp_enable":${args.kkwp_enable|json},"gqsh_enable":${args.gqsh_enable|json},"hshtl_enable":${args.hshtl_enable|json},"wt_enable":${args.wt_enable|json},"ydyp_enable":${args.ydyp_enable|json},"bilibili_enable":${args.bilibili_enable|json},"aliyun_enable":${args.aliyun_enable|json},"doubao_enable":${args.doubao_enable|json},"bodian_enable":${args.bodian_enable|json},"kugou_enable":${args.kugou_enable|json},"wedome_enable":${args.wedome_enable|json}}'
+      argument: '{"jd_enable":${args.jd_enable|json},"geely_enable":${args.geely_enable|json},"kkwp_enable":${args.kkwp_enable|json},"gqsh_enable":${args.gqsh_enable|json},"hshtl_enable":${args.hshtl_enable|json},"wt_enable":${args.wt_enable|json},"ydyp_enable":${args.ydyp_enable|json},"bilibili_enable":${args.bilibili_enable|json},"aliyun_enable":${args.aliyun_enable|json},"doubao_enable":${args.doubao_enable|json},"bodian_enable":${args.bodian_enable|json},"kugou_enable":${args.kugou_enable|json},"wedome_enable":${args.wedome_enable|json},"haobuting_link":${args.haobuting_link|json}}'
     - name: capture
       match: ^https://api\.bilibili\.com/
       type: request
       require-body: false
       timeout: 30
-      argument: '{"jd_enable":${args.jd_enable|json},"geely_enable":${args.geely_enable|json},"kkwp_enable":${args.kkwp_enable|json},"gqsh_enable":${args.gqsh_enable|json},"hshtl_enable":${args.hshtl_enable|json},"wt_enable":${args.wt_enable|json},"ydyp_enable":${args.ydyp_enable|json},"bilibili_enable":${args.bilibili_enable|json},"aliyun_enable":${args.aliyun_enable|json},"doubao_enable":${args.doubao_enable|json},"bodian_enable":${args.bodian_enable|json},"kugou_enable":${args.kugou_enable|json},"wedome_enable":${args.wedome_enable|json}}'
+      argument: '{"jd_enable":${args.jd_enable|json},"geely_enable":${args.geely_enable|json},"kkwp_enable":${args.kkwp_enable|json},"gqsh_enable":${args.gqsh_enable|json},"hshtl_enable":${args.hshtl_enable|json},"wt_enable":${args.wt_enable|json},"ydyp_enable":${args.ydyp_enable|json},"bilibili_enable":${args.bilibili_enable|json},"aliyun_enable":${args.aliyun_enable|json},"doubao_enable":${args.doubao_enable|json},"bodian_enable":${args.bodian_enable|json},"kugou_enable":${args.kugou_enable|json},"wedome_enable":${args.wedome_enable|json},"haobuting_link":${args.haobuting_link|json}}'
     - name: capture
       match: ^https://auth\.(alipan|aliyundrive)\.com/v2/account/token
       type: response
       require-body: true
       timeout: 30
-      argument: '{"jd_enable":${args.jd_enable|json},"geely_enable":${args.geely_enable|json},"kkwp_enable":${args.kkwp_enable|json},"gqsh_enable":${args.gqsh_enable|json},"hshtl_enable":${args.hshtl_enable|json},"wt_enable":${args.wt_enable|json},"ydyp_enable":${args.ydyp_enable|json},"bilibili_enable":${args.bilibili_enable|json},"aliyun_enable":${args.aliyun_enable|json},"doubao_enable":${args.doubao_enable|json},"bodian_enable":${args.bodian_enable|json},"kugou_enable":${args.kugou_enable|json},"wedome_enable":${args.wedome_enable|json}}'
+      argument: '{"jd_enable":${args.jd_enable|json},"geely_enable":${args.geely_enable|json},"kkwp_enable":${args.kkwp_enable|json},"gqsh_enable":${args.gqsh_enable|json},"hshtl_enable":${args.hshtl_enable|json},"wt_enable":${args.wt_enable|json},"ydyp_enable":${args.ydyp_enable|json},"bilibili_enable":${args.bilibili_enable|json},"aliyun_enable":${args.aliyun_enable|json},"doubao_enable":${args.doubao_enable|json},"bodian_enable":${args.bodian_enable|json},"kugou_enable":${args.kugou_enable|json},"wedome_enable":${args.wedome_enable|json},"haobuting_link":${args.haobuting_link|json}}'
     - name: capture
       match: ^https://www\.doubao\.com/(chat(/|\?|$)|(\?|$))
       type: request
       require-body: false
       timeout: 30
-      argument: '{"jd_enable":${args.jd_enable|json},"geely_enable":${args.geely_enable|json},"kkwp_enable":${args.kkwp_enable|json},"gqsh_enable":${args.gqsh_enable|json},"hshtl_enable":${args.hshtl_enable|json},"wt_enable":${args.wt_enable|json},"ydyp_enable":${args.ydyp_enable|json},"bilibili_enable":${args.bilibili_enable|json},"aliyun_enable":${args.aliyun_enable|json},"doubao_enable":${args.doubao_enable|json},"bodian_enable":${args.bodian_enable|json},"kugou_enable":${args.kugou_enable|json},"wedome_enable":${args.wedome_enable|json}}'
+      argument: '{"jd_enable":${args.jd_enable|json},"geely_enable":${args.geely_enable|json},"kkwp_enable":${args.kkwp_enable|json},"gqsh_enable":${args.gqsh_enable|json},"hshtl_enable":${args.hshtl_enable|json},"wt_enable":${args.wt_enable|json},"ydyp_enable":${args.ydyp_enable|json},"bilibili_enable":${args.bilibili_enable|json},"aliyun_enable":${args.aliyun_enable|json},"doubao_enable":${args.doubao_enable|json},"bodian_enable":${args.bodian_enable|json},"kugou_enable":${args.kugou_enable|json},"wedome_enable":${args.wedome_enable|json},"haobuting_link":${args.haobuting_link|json}}'
     - name: capture
       match: ^https://bd-api\.kuwo\.cn/api/advert/earning/h5/
       type: request
       require-body: false
       timeout: 30
-      argument: '{"jd_enable":${args.jd_enable|json},"geely_enable":${args.geely_enable|json},"kkwp_enable":${args.kkwp_enable|json},"gqsh_enable":${args.gqsh_enable|json},"hshtl_enable":${args.hshtl_enable|json},"wt_enable":${args.wt_enable|json},"ydyp_enable":${args.ydyp_enable|json},"bilibili_enable":${args.bilibili_enable|json},"aliyun_enable":${args.aliyun_enable|json},"doubao_enable":${args.doubao_enable|json},"bodian_enable":${args.bodian_enable|json},"kugou_enable":${args.kugou_enable|json},"wedome_enable":${args.wedome_enable|json}}'
+      argument: '{"jd_enable":${args.jd_enable|json},"geely_enable":${args.geely_enable|json},"kkwp_enable":${args.kkwp_enable|json},"gqsh_enable":${args.gqsh_enable|json},"hshtl_enable":${args.hshtl_enable|json},"wt_enable":${args.wt_enable|json},"ydyp_enable":${args.ydyp_enable|json},"bilibili_enable":${args.bilibili_enable|json},"aliyun_enable":${args.aliyun_enable|json},"doubao_enable":${args.doubao_enable|json},"bodian_enable":${args.bodian_enable|json},"kugou_enable":${args.kugou_enable|json},"wedome_enable":${args.wedome_enable|json},"haobuting_link":${args.haobuting_link|json}}'
     - name: capture
       match: ^https://gateway\.kugou\.com/yutc/youth/
       type: request
       require-body: false
       timeout: 30
-      argument: '{"jd_enable":${args.jd_enable|json},"geely_enable":${args.geely_enable|json},"kkwp_enable":${args.kkwp_enable|json},"gqsh_enable":${args.gqsh_enable|json},"hshtl_enable":${args.hshtl_enable|json},"wt_enable":${args.wt_enable|json},"ydyp_enable":${args.ydyp_enable|json},"bilibili_enable":${args.bilibili_enable|json},"aliyun_enable":${args.aliyun_enable|json},"doubao_enable":${args.doubao_enable|json},"bodian_enable":${args.bodian_enable|json},"kugou_enable":${args.kugou_enable|json},"wedome_enable":${args.wedome_enable|json}}'
+      argument: '{"jd_enable":${args.jd_enable|json},"geely_enable":${args.geely_enable|json},"kkwp_enable":${args.kkwp_enable|json},"gqsh_enable":${args.gqsh_enable|json},"hshtl_enable":${args.hshtl_enable|json},"wt_enable":${args.wt_enable|json},"ydyp_enable":${args.ydyp_enable|json},"bilibili_enable":${args.bilibili_enable|json},"aliyun_enable":${args.aliyun_enable|json},"doubao_enable":${args.doubao_enable|json},"bodian_enable":${args.bodian_enable|json},"kugou_enable":${args.kugou_enable|json},"wedome_enable":${args.wedome_enable|json},"haobuting_link":${args.haobuting_link|json}}'
     - name: capture
       match: ^https://scrm-b\.zjian\.net/api/member/(minaLogin|find)
       type: response
       require-body: true
       timeout: 30
-      argument: '{"jd_enable":${args.jd_enable|json},"geely_enable":${args.geely_enable|json},"kkwp_enable":${args.kkwp_enable|json},"gqsh_enable":${args.gqsh_enable|json},"hshtl_enable":${args.hshtl_enable|json},"wt_enable":${args.wt_enable|json},"ydyp_enable":${args.ydyp_enable|json},"bilibili_enable":${args.bilibili_enable|json},"aliyun_enable":${args.aliyun_enable|json},"doubao_enable":${args.doubao_enable|json},"bodian_enable":${args.bodian_enable|json},"kugou_enable":${args.kugou_enable|json},"wedome_enable":${args.wedome_enable|json}}'
+      argument: '{"jd_enable":${args.jd_enable|json},"geely_enable":${args.geely_enable|json},"kkwp_enable":${args.kkwp_enable|json},"gqsh_enable":${args.gqsh_enable|json},"hshtl_enable":${args.hshtl_enable|json},"wt_enable":${args.wt_enable|json},"ydyp_enable":${args.ydyp_enable|json},"bilibili_enable":${args.bilibili_enable|json},"aliyun_enable":${args.aliyun_enable|json},"doubao_enable":${args.doubao_enable|json},"bodian_enable":${args.bodian_enable|json},"kugou_enable":${args.kugou_enable|json},"wedome_enable":${args.wedome_enable|json},"haobuting_link":${args.haobuting_link|json}}'
 script-providers:
   capture:
     url: https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js

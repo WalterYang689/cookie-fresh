@@ -1,7 +1,10 @@
 name: CookieFresh 更新凭证
-description: 抓到凭证发通知，点击通知复制，粘贴到薅不停续期。不直连任何面板，凭证只在本机。 V1.1.1
+description: 抓到凭证发通知，点击通知复制，粘贴到薅不停续期；参数 haobuting_link 填薅不停专属链接后点击通知打开对应脚本页。不直连任何面板，凭证只在本机。 V1.2.0
 author: "@WalterYang"
 env_schema:
+  haobuting_link:
+    name: 薅不停专属链接
+    description: "填自己的薅不停专属链接（https://…/?r=令牌）后，点击通知打开薅不停对应脚本页粘贴续期；不填点击通知复制，行为不变"
   jd_enable:
     name: 京东
     options: ["true", "false"]

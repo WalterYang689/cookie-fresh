@@ -1,4 +1,4 @@
-# CookieFresh 更新凭证 V1.1.1
+# CookieFresh 更新凭证 V1.2.0
 
 抓取各 App 登录凭证，点击通知复制，再粘贴到薅不停对应脚本详情里续期。
 
@@ -6,7 +6,7 @@
 
 ## 订阅链接（按你用的 App 选一个）
 
-| 客户端 | 订阅链接（当前版本 V1.1.1） |
+| 客户端 | 订阅链接（当前版本 V1.2.0） |
 |---|---|
 | Loon | https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/loon/cookie-fresh.lpx |
 | Surge | https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/surge/cookie-fresh.sgmodule |
@@ -33,6 +33,12 @@ Egern 一键导入：`egern:/modules/new?name=CookieFresh&url=https%3A%2F%2Fraw.
 2. **点击通知**，凭证自动复制到剪贴板。
 3. 打开薅不停对应脚本详情，点「粘贴续期」，粘贴保存。
 
+**薅不停专属链接（可选，推荐填）**：在插件/模块参数 `haobuting_link` 里粘贴你自己的薅不停专属链接（形如 `https://…/?r=令牌`，在薅不停「我的」里复制），抓到凭证后**点击通知直接打开薅不停对应脚本页**，粘贴续期不用自己找页面。不填行为不变（点击通知复制，自己打开薅不停）；填错格式不跳转，通知里会提示检查参数。
+
+- Loon / Quantumult X：点击同时复制凭证 + 打开薅不停。QX 无参数界面，把链接写入持久化键 `haobuting_link`（BoxJS 等工具），或本地副本脚本地址后加 `#haobuting_link=<链接>`。
+- Surge / Egern：点击动作只能二选一，填了链接点击改打开薅不停、不再复制，凭证在脚本日志里复制；想点击复制就清空这个参数。
+- Stash / Shadowrocket（小火箭）：参数照填，点击跳转同 Surge 形态尝试，官方未明示，跳不了看脚本日志复制凭证、自己打开薅不停。
+
 多账号：多数服务切换账号后打开 App 抓一次自动追加，剪贴板装全部账号；锅圈食汇分不清账号，靠插件参数槽位区分（默认槽位 1，第二个账号先把槽位改成 2 再抓）。
 京东长效凭证（wskey）单独发一条通知复制，粘贴到对应位置；快递小哥 unionId 先在小程序抽奖页抓到缓存，30 分钟内再打开京东 App 抓一次 cookie，会自动对号合并进附带凭证通知。
 Stash / 小火箭点击通知复制未经官方确认，复制不到时看脚本日志，凭证完整打印在日志里。
@@ -55,7 +61,7 @@ Stash / 小火箭点击通知复制未经官方确认，复制不到时看脚本
 | <img src="icon/kugou.png" width="28"> 酷狗概念版 | 进任务中心 |
 | <img src="icon/wedome.png" width="28"> 味多美 | 微信小程序进「我的/会员」页（抓的是长期有效的会员标识，抓一次粘贴即可，不用反复续） |
 
-每个服务一个开关，在插件/模块详情参数里关（Quantumult X 无参数：只订 `quantumultx/<服务>.snippet` 独立条，资源开关就是服务开关，见 GUIDE.md）。没有总开关，整插件停用在 App 里关插件/模块本身。
+每个服务一个开关，在插件/模块详情参数里关；`haobuting_link` 是薅不停专属链接参数（见上）（Quantumult X 无参数：只订 `quantumultx/<服务>.snippet` 独立条，资源开关就是服务开关，见 GUIDE.md）。没有总开关，整插件停用在 App 里关插件/模块本身。
 
 ## 隐私说明
 

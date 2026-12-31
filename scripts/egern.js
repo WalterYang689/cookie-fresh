@@ -37,8 +37,12 @@ export default async function (ectx) {
     };
     globalThis.$notification = {
         post: (title, subtitle, body, opts) => {
-            const action = opts && (opts.clipboard || (opts.action === "clipboard" && opts.text))
-                ? { type: "clipboard", text: opts.clipboard || opts.text } : undefined;
+            //Egern 点击动作单选：openUrl 与 clipboard 二选一（capture.js 已按此分发）
+            const action = !opts ? undefined
+                : (opts.openUrl || (opts.action === "open-url" && opts.url))
+                    ? { type: "openUrl", url: opts.openUrl || opts.url }
+                : (opts.clipboard || (opts.action === "clipboard" && opts.text))
+                    ? { type: "clipboard", text: opts.clipboard || opts.text } : undefined;
             ectx.notify({ title, subtitle, body, action });
         }
     };
@@ -49,12 +53,13 @@ export default async function (ectx) {
     globalThis.$httpClient = { get: httpCall("get"), post: httpCall("post") };
     globalThis.$done = () => doneResolve();
 /*
-CookieFresh 更新凭证（公开版）V1.1.1
+CookieFresh 更新凭证（公开版）V1.2.0
 作者：@WalterYang
 更新时间：2026-12-31
-更新内容：只留每服务一个开关；QX 拆每服务独立资源可单独启停
+更新内容：新增薅不停专属链接参数 haobuting_link，填了点击通知打开薅不停对应脚本页粘贴续期
 
 抓到登录凭证后发通知，点击通知复制，再粘贴到薅不停对应脚本详情里续期。
+插件参数 haobuting_link 填自己的薅不停专属链接（https://…/?r=令牌）后，点击通知还会打开薅不停对应脚本页；不填行为不变。
 不直连任何面板，凭证只在本机通知、剪贴板和本地存储里，不外发。
 支持 Loon / Surge / Quantumult X / Shadowrocket / Stash / Egern，同一套抓取逻辑。
 服务：京东、吉利汽车、夸克网盘、锅圈食汇、灰太狼、WeTalk、移动云盘、B站、阿里云盘、豆包、波点音乐、酷狗概念版、味多美。
@@ -226,7 +231,7 @@ const sendMsg = createNotifier($);
 
 /* ------------------------------ 参数 ------------------------------ */
 
-//插件参数对象；总开关与各服务开关默认开，关掉只跳过对应服务
+//插件参数对象；各服务开关默认开，关掉只跳过对应服务
 function pluginArg() {
     const raw = typeof $argument !== "undefined" ? $argument : null;
     if (raw && typeof raw === "object") return raw;
@@ -234,7 +239,14 @@ function pluginArg() {
         const parsed = parseJson(raw);
         if (parsed && typeof parsed === "object") return parsed;
         const out = {};
-        for (const pair of raw.split(/[&;]/)) {
+        //专属链接排在参数串最后且自身带 ?r=…&…，先整段摘出防被 & 切碎
+        let rest = raw;
+        const m = raw.match(/(?:^|[&;])haobuting_link=([^]*)$/);
+        if (m) {
+            out.haobuting_link = m[1].trim();
+            rest = raw.slice(0, m.index);
+        }
+        for (const pair of rest.split(/[&;]/)) {
             const i = pair.indexOf("=");
             if (i > 0) out[pair.slice(0, i).trim()] = pair.slice(i + 1).trim();
         }
@@ -246,6 +258,37 @@ function pluginArg() {
 function switchOn(name) {
     const v = pluginArg()[name];
     return v !== false && String(v) !== "false";
+}
+
+/* 薅不停专属链接（参数 haobuting_link）：填自己的专属链接 https://…/?r=令牌，
+   点击通知打开薅不停对应脚本页粘贴续期；不填行为不变。
+   QX 无参数界面：读脚本 URL #haobuting_link=… 变量或持久化键 haobuting_link。 */
+function haobutingLinkRaw() {
+    let v = pluginArg().haobuting_link;
+    if (!v && typeof $environment !== "undefined" && $environment.variables) v = $environment.variables.haobuting_link;
+    if (!v) { try { v = $.getdata("haobuting_link"); } catch (e) {} }
+    return String(v || "").trim();
+}
+
+//校验形态：只收 https + 带 r 令牌的专属链接，防填错跳去别处；返回 {url} 或 {invalid:true} 或 {}
+function haobutingLink(serviceId) {
+    let raw = haobutingLinkRaw();
+    if (!raw) return {};
+    if (/^https%3a/i.test(raw)) raw = safeDecode(raw);
+    if (!/^https:\/\/[^\s"'<>]+$/i.test(raw)) return { invalid: true };
+    const q = raw.split("#")[0].split("?")[1] || "";
+    const r = (q.split("&").find((p) => p.startsWith("r=")) || "").slice(2);
+    if (!/^[A-Za-z0-9._~-]{4,}$/.test(safeDecode(r))) return { invalid: true };
+    //直达对应脚本页：s=脚本 id（阿里云盘在薅不停的 id 是 aliyunpan），已有 s 替换掉
+    const svc = serviceId === "aliyun" ? "aliyunpan" : serviceId;
+    if (!svc) return { url: raw };
+    const hashAt = raw.indexOf("#");
+    const base = hashAt >= 0 ? raw.slice(0, hashAt) : raw;
+    const frag = hashAt >= 0 ? raw.slice(hashAt) : "";
+    const parts = base.split("?");
+    const pairs = (parts[1] || "").split("&").filter((p) => p && !p.startsWith("s="));
+    pairs.push(`s=${svc}`);
+    return { url: `${parts[0]}?${pairs.join("&")}${frag}` };
 }
 
 //未攒齐的片段暂存插件私有 pending 缓存，攒齐合并后清除
@@ -882,7 +925,7 @@ const SERVICES = [
         ...jsonAccounts(["userId"], ["token", "userId"]),
         extract(c) {
             const token = c.headers.token || "";
-            if (!token) throw new Error("没拿到凭证，确认 MITM 已开启并重进签到页");
+            if (!token) throw new Error("没拿到凭证，确认 MITM 已开启并刷新页面再试");
             const entry = {
                 token,
                 deviceSN: c.headers.devicesn || "",
@@ -1709,7 +1752,7 @@ const wmH5Decrypt = (() => {
 async function notifyExtras(service, result) {
     for (const extra of result.extraExtras || []) {
         if (extra.storeKey) $.setdata(String(extra.value), extra.storeKey);
-        await notifyResult(`${service.name}附带凭证已抓到（${extra.envName}），粘贴到薅不停对应位置续期`, String(extra.value));
+        await notifyResult(`${service.name}附带凭证已抓到（${extra.envName}），粘贴到薅不停对应位置续期`, String(extra.value), service.id);
     }
 }
 
@@ -1732,13 +1775,31 @@ function currentContext() {
 
 
 //通知两行：标题固定，正文一行；带数据时点击通知复制（各客户端剪贴板形态不同，逐个分发）
-async function notifyResult(body, clipboard = "") {
-    const text = clipboard ? `${body}，点击通知复制数据` : body;
+//填了薅不停专属链接：Loon/QX 点击同时复制+打开薅不停对应脚本页（官方 attach/options 可并存）；
+//Surge/Egern 点击动作只能二选一（官方 action 单选），填了链接点击改打开薅不停、凭证看日志复制；
+//Stash/小火箭官方未明示点击动作，同 Surge 形态尝试，跳不了看日志兜底。
+async function notifyResult(body, clipboard = "", serviceId = "") {
     const env = $.getEnv();
-    if (clipboard && env === "Loon" && typeof $notification !== "undefined") {
-        $notification.post("凭证已抓取", "", text, { clipboard });
-    } else if (clipboard && env === "Quantumult X") {
-        $.msg("凭证已抓取", "", text, { "update-pasteboard": clipboard });
+    const link = haobutingLink(serviceId);
+    const both = env === "Loon" || env === "Quantumult X";
+    let text = body;
+    if (link.invalid) text = `${body}；薅不停专属链接格式不对，点击不跳转，检查插件参数 haobuting_link`;
+    else if (link.url && clipboard && both) text = `${body}，点击通知复制并打开薅不停粘贴续期`;
+    else if (link.url && clipboard) text = `${body}，点击通知打开薅不停（凭证在脚本日志里复制）`;
+    else if (link.url) text = `${body}，点击通知打开薅不停`;
+    else if (clipboard) text = `${body}，点击通知复制数据`;
+    if (env === "Loon" && typeof $notification !== "undefined") {
+        const attach = {};
+        if (clipboard) attach.clipboard = clipboard;
+        if (link.url) attach.openUrl = link.url;
+        $notification.post("凭证已抓取", "", text, attach);
+    } else if (env === "Quantumult X") {
+        const opts = {};
+        if (clipboard) opts["update-pasteboard"] = clipboard;
+        if (link.url) opts["open-url"] = link.url;
+        $.msg("凭证已抓取", "", text, opts);
+    } else if (link.url && (env === "Surge" || env === "Stash" || env === "Shadowrocket" || env === "Egern")) {
+        $.msg("凭证已抓取", "", text, { action: "open-url", url: link.url });
     } else if (clipboard && (env === "Surge" || env === "Stash" || env === "Shadowrocket" || env === "Egern")) {
         //Surge/Egern 官方 {action:"clipboard",text}；Stash/小火箭同形态尝试，复制不到看日志兜底
         $.msg("凭证已抓取", "", text, { action: "clipboard", text: clipboard });
@@ -1753,7 +1814,7 @@ async function notifyUnchanged(service, label, hint, count, clipboard = "") {
     $.setdata(String(Date.now()), key);
     await notifyResult(service.id === "jd"
         ? `京东 ${label} 凭证已抓到，粘贴续期${hint ? `，${hint}` : ""}`
-        : `${service.name}凭证已抓到（账号 ${label}${count ? `，共 ${count} 个账号` : ""}），粘贴续期${hint ? `；${hint}` : ""}`, clipboard);
+        : `${service.name}凭证已抓到（账号 ${label}${count ? `，共 ${count} 个账号` : ""}），粘贴续期${hint ? `；${hint}` : ""}`, clipboard, service.id);
 }
 
 //多阶段合并没攒齐：提醒还差什么；同样的缺项只合并 60 秒内的重复请求
@@ -1763,7 +1824,7 @@ async function notifyPending(service, label, pending, count, clipboard = "") {
     const print = valueFingerprint(pending);
     if (saved.print === print && Date.now() - Number(saved.at || 0) < 60 * 1000) return;
     $.setdata(JSON.stringify({ print, at: Date.now() }), key);
-    await notifyResult(`${service.name}凭证还差一步（账号 ${label}${count ? `，共 ${count} 个账号` : ""}）：${pending}`, clipboard);
+    await notifyResult(`${service.name}凭证还差一步（账号 ${label}${count ? `，共 ${count} 个账号` : ""}）：${pending}`, clipboard, service.id);
 }
 
 function logCapturedData(service, label, entry, result) {
@@ -1817,11 +1878,11 @@ async function run() {
     } catch (e) {
         const reason = (e && e.message) || "这次没抓到凭证";
         $.log(`${icon("fail")} ${service.name}凭证没抓到：${reason}`);
-        await notifyResult(`${service.name}凭证没抓到：${reason}`);
+        await notifyResult(`${service.name}凭证没抓到：${reason}`, "", service.id);
         return;
     }
     if (result && result.noticeOnly) {
-        await notifyResult(result.noticeOnly);
+        await notifyResult(result.noticeOnly, "", service.id);
         return;
     }
     //只有附带凭证（如京东长效凭证）：单独通知带剪贴板，不动主凭证集合

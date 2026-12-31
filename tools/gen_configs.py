@@ -6,7 +6,8 @@ RAW = "https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main"
 SCRIPT = f"{RAW}/scripts/capture.js"
 EGERN_SCRIPT = f"{RAW}/scripts/egern.js"
 VERSION = (ROOT/"VERSION").read_text().strip()
-DESC = "抓到凭证发通知，点击通知复制，粘贴到薅不停续期。不直连任何面板，凭证只在本机。"
+DESC = "抓到凭证发通知，点击通知复制，粘贴到薅不停续期；参数 haobuting_link 填薅不停专属链接后点击通知打开对应脚本页。不直连任何面板，凭证只在本机。"
+LINK_DESC = "填自己的薅不停专属链接（https://…/?r=令牌）后，点击通知打开薅不停对应脚本页粘贴续期；不填点击通知复制，行为不变"
 
 # (服务开关, 名称, phase, 正则, requires_body, 说明)
 RULES = [
@@ -48,7 +49,7 @@ def w(path, text):
 
 # Loon
 loon = [f"""#!name= CookieFresh 更新凭证
-#!desc= {DESC}\\nV{VERSION} 26-12-31 09:40:00 修正各服务抓取说明，README 附应用图标
+#!desc= {DESC}\\nV{VERSION} 26-12-31 11:45:00 新增薅不停专属链接参数，填了点击通知打开薅不停对应脚本页
 #!author= @WalterYang
 #!homepage= https://github.com/WalterYang689/cookie-fresh
 #!loon_version= 3.5.1(983)
@@ -58,10 +59,11 @@ loon = [f"""#!name= CookieFresh 更新凭证
 
 [Argument]
 """]
+loon.append(f'\nhaobuting_link = input,"",tag=薅不停专属链接,desc={LINK_DESC}\n')
 for k,name,where in SWITCHES:
-    loon.append(f"{k} = switch,true,tag={name},desc={where+'抓'}\n")
+    loon.append(f"\n{k} = switch,true,tag={name},desc={where+'抓'}\n")
 loon.append("\n[Rule]\n\n# 京东长效凭证两域名放行，关插件自动恢复原拦截\nDOMAIN,sh.jd.com,DIRECT\nDOMAIN,im-x.jd.com,DIRECT\n\n[Script]\n")
-arg_obj = "{" + ", ".join("${"+k+"}" for k,_,_ in SWITCHES) + "}"
+arg_obj = "{" + ", ".join("${"+k+"}" for k,_,_ in SWITCHES) + ", ${haobuting_link}}"
 for sw,name,phase,pat,body,note in RULES:
     loon.append(f'\n# {name}：{note}\n{phase} if ${{url}} ~= /{pat.replace("/","\\/")}/i then script("{SCRIPT}", {arg_obj}) with enable=true, tag="CookieFresh-{name}", timeout=30{", requires_body=true" if body else ""}\n')
 loon.append("\n[MITM]\n\nhostname = " + ", ".join(HOSTS) + "\n")
@@ -72,8 +74,8 @@ def surge_like(ext, name):
     out = [f"""#!name=CookieFresh 更新凭证
 #!desc={DESC} V{VERSION}
 #!author=@WalterYang
-#!arguments={','.join(k+':true' for k,_,_ in SWITCHES)}
-#!arguments-desc=每服务一个开关，true 开 / false 关，关掉只跳过该服务
+#!arguments={','.join(k+':true' for k,_,_ in SWITCHES)},haobuting_link:
+#!arguments-desc=每服务一个开关，true 开 / false 关，关掉只跳过该服务；haobuting_link 填薅不停专属链接（https://…/?r=令牌），填了点击通知打开薅不停对应脚本页（点击不再复制，凭证看日志），不填点击通知复制
 
 [Rule]
 DOMAIN,sh.jd.com,DIRECT
@@ -81,7 +83,7 @@ DOMAIN,im-x.jd.com,DIRECT
 
 [Script]
 """]
-    arg = "&".join(f"{k}={{{{{{{k}}}}}}}" for k,_,_ in SWITCHES)
+    arg = "&".join(f"{k}={{{{{{{k}}}}}}}" for k,_,_ in SWITCHES) + "&haobuting_link={{{haobuting_link}}}"
     for sw,nm,phase,pat,body,note in RULES:
         typ = "http-request" if phase=="request" else "http-response"
         out.append(f'CookieFresh-{nm} = type={typ},pattern={pat},script-path={SCRIPT},requires-body={"true" if body else "false"},timeout=30,argument="{arg}"\n')
@@ -93,7 +95,7 @@ surge_like("module","shadowrocket")
 # Quantumult X：无参数开关，整包一条 + 每服务独立一条，
 # 只想关某个服务就订阅独立条、不订整包（或整包里删该行），资源开关即服务开关
 def qx_text(rules, hosts, title):
-    out = [f"# CookieFresh 更新凭证 V{VERSION} {title}\n# {DESC}\n# QX 无参数：这条资源开=抓，关=不抓\n\n"]
+    out = [f"# CookieFresh 更新凭证 V{VERSION} {title}\n# {DESC}\n# QX 无参数：这条资源开=抓，关=不抓\n# 薅不停专属链接（可选）：QX 无参数界面，把链接写入持久化键 haobuting_link（BoxJS 等），或本地副本脚本地址后加 #haobuting_link=<链接>；填了点击通知复制并打开薅不停对应脚本页\n\n"]
     for sw,nm,phase,pat,body,note in rules:
         typ = ("script-request-body" if body else "script-request-header") if phase=="request" else ("script-response-body" if body else "script-response-header")
         out.append(f"# {nm}：{note}\n{pat} url {typ} {SCRIPT}\n")
@@ -121,10 +123,11 @@ desc: {DESC} V{VERSION}
 arguments-version: 1
 arguments:
 """]
+stash.append(f"  haobuting_link:\n    type: input\n    title: 薅不停专属链接\n    description: {LINK_DESC}\n")
 for k,name,_ in SWITCHES:
     stash.append(f"  {k}:\n    type: switch\n    title: {name}\n    default: true\n")
 stash.append("http:\n  mitm:\n" + "".join(f"    - {h}\n" for h in HOSTS) + "  script:\n")
-arg_json = "{" + ",".join(f'"{k}":${{args.{k}|json}}' for k,_,_ in SWITCHES) + "}"
+arg_json = "{" + ",".join(f'"{k}":${{args.{k}|json}}' for k,_,_ in SWITCHES) + ',"haobuting_link":${args.haobuting_link|json}}'
 for sw,nm,phase,pat,body,note in RULES:
     stash.append(f"""    - name: capture
       match: {pat}
@@ -146,6 +149,7 @@ description: {DESC} V{VERSION}
 author: "@WalterYang"
 env_schema:
 """]
+eg.append(f'  haobuting_link:\n    name: 薅不停专属链接\n    description: "{LINK_DESC}"\n')
 for k,name,_ in SWITCHES:
     eg.append(f'  {k}:\n    name: {name}\n    options: ["true", "false"]\n    default_value: "true"\n')
 eg.append("scriptings:\n")

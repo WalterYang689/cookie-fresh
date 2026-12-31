@@ -42,8 +42,12 @@ export default async function (ectx) {
     };
     globalThis.$notification = {
         post: (title, subtitle, body, opts) => {
-            const action = opts && (opts.clipboard || (opts.action === "clipboard" && opts.text))
-                ? { type: "clipboard", text: opts.clipboard || opts.text } : undefined;
+            //Egern 点击动作单选：openUrl 与 clipboard 二选一（capture.js 已按此分发）
+            const action = !opts ? undefined
+                : (opts.openUrl || (opts.action === "open-url" && opts.url))
+                    ? { type: "openUrl", url: opts.openUrl || opts.url }
+                : (opts.clipboard || (opts.action === "clipboard" && opts.text))
+                    ? { type: "clipboard", text: opts.clipboard || opts.text } : undefined;
             ectx.notify({ title, subtitle, body, action });
         }
     };

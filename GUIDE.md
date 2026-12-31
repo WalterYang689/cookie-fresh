@@ -1,4 +1,4 @@
-# CookieFresh 添加说明 V1.3.0
+# CookieFresh 添加说明 V1.3.1
 
 玩代理 App 的都知道怎么加，一句话版：
 

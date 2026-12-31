@@ -72,7 +72,7 @@ def w(path, text):
 
 # Loon
 loon = [f"""#!name= CookieFresh 更新凭证
-#!desc= {DESC}\\nV{VERSION} 26-12-31 12:00:00 新增莱充/名创/T3/飞鹤/晓晓/西亚/歪麦/途虎/海底捞/哈啰/欧普/龙湖/拼多多/朴朴抓取，YYB 故障时自己抓了粘贴续期
+#!desc= {DESC}\\nV{VERSION} 26-12-31 14:14:47 京东凭证抓取更全：打开京东更容易一次攒齐全参数，快递小哥凭证打开京东也能顺带合并
 #!author= @WalterYang
 #!homepage= https://github.com/WalterYang689/cookie-fresh
 #!loon_version= 3.5.1(983)

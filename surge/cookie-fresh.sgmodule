@@ -1,5 +1,5 @@
 #!name=CookieFresh 更新凭证
-#!desc=抓到凭证发通知，点击通知复制，粘贴到薅不停续期；参数 haobuting_link 填薅不停专属链接后点击通知打开对应脚本页。不直连任何面板，凭证只在本机。 V1.3.0
+#!desc=抓到凭证发通知，点击通知复制，粘贴到薅不停续期；参数 haobuting_link 填薅不停专属链接后点击通知打开对应脚本页。不直连任何面板，凭证只在本机。 V1.3.1
 #!author=@WalterYang
 #!arguments=jd_enable:true,geely_enable:true,kkwp_enable:true,gqsh_enable:true,hshtl_enable:true,wt_enable:true,ydyp_enable:true,bilibili_enable:true,aliyun_enable:true,doubao_enable:true,bodian_enable:true,kugou_enable:true,lc_enable:true,miniso_enable:true,t3_enable:true,xmh_enable:true,xxyx_enable:true,xyhm_enable:true,wmbwc_enable:true,tuhu_enable:true,haidilao_enable:true,hellobike_enable:true,opple_enable:true,lhtj_enable:true,pdd_enable:true,pupu_enable:true,wedome_enable:true,haobuting_link:
 #!arguments-desc=每服务一个开关，true 开 / false 关，关掉只跳过该服务；haobuting_link 填薅不停专属链接（https://…/?r=令牌），填了点击通知打开薅不停对应脚本页（点击不再复制，凭证看日志），不填点击通知复制

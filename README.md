@@ -1,4 +1,4 @@
-# CookieFresh 更新凭证 V1.3.0
+# CookieFresh 更新凭证 V1.3.1
 
 抓取各 App 登录凭证，点击通知复制，再粘贴到薅不停对应脚本详情里续期。支持 27 个服务：平时自动续期的（莱充、名创、T3、飞鹤、晓晓、西亚、歪麦、途虎、海底捞、哈啰、欧普、龙湖、拼多多、朴朴等）自动续期故障时，也能自己抓了粘贴兜底。
 
@@ -6,7 +6,7 @@
 
 ## 订阅链接（按你用的 App 选一个）
 
-| 客户端 | 订阅链接（当前版本 V1.3.0） |
+| 客户端 | 订阅链接（当前版本 V1.3.1） |
 |---|---|
 | Loon | https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/loon/cookie-fresh.lpx |
 | Surge | https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/surge/cookie-fresh.sgmodule |

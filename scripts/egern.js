@@ -53,10 +53,10 @@ export default async function (ectx) {
     globalThis.$httpClient = { get: httpCall("get"), post: httpCall("post") };
     globalThis.$done = () => doneResolve();
 /*
-CookieFresh 更新凭证（公开版）V1.3.0
+CookieFresh 更新凭证（公开版）V1.3.1
 作者：@WalterYang
 更新时间：2026-12-31
-更新内容：新增莱充/名创/T3/飞鹤/晓晓/西亚/歪麦/途虎/海底捞/哈啰/欧普/龙湖/拼多多/朴朴抓取，YYB 故障时自己抓了粘贴续期
+更新内容：京东凭证抓取更全：打开京东更容易一次攒齐全参数，快递小哥凭证打开京东也能顺带合并
 
 抓到登录凭证后发通知，点击通知复制，再粘贴到薅不停对应脚本详情里续期。
 插件参数 haobuting_link 填自己的薅不停专属链接（https://…/?r=令牌）后，点击通知还会打开薅不停对应脚本页；不填行为不变。
@@ -64,7 +64,7 @@ CookieFresh 更新凭证（公开版）V1.3.0
 支持 Loon / Surge / Quantumult X / Shadowrocket / Stash / Egern，同一套抓取逻辑。
 服务：京东、吉利汽车、夸克网盘、锅圈食汇、灰太狼、莱充、名创优品、T3打车、WeTalk、飞鹤星妈会、晓晓优选、西亚和美、歪麦、移动云盘、B站、途虎养车、海底捞、阿里云盘、哈啰出行、豆包、欧普照明、波点音乐、酷狗概念版、龙湖天街、拼多多、味多美、朴朴超市（27 个）。
 参考：移动云盘抓取点 @TomCatXue MyCookieCenter；阿里云盘 @zqzess rule_for_quantumultX；
-波点/酷狗/哈啰/欧普 @yang7758258 ohhh_QL-Script；途虎/海底捞 @MaYIHEI paperclip；京东字段清单 @zhurui360-dot jd-ck-module（README 层面）。
+波点/酷狗/哈啰/欧普 @yang7758258 ohhh_QL-Script；途虎/海底捞 @MaYIHEI paperclip；京东字段清单 @zhurui360-dot jd-ck-module（README 层面）；京东字段兜底思路参考 Young 提供的 jd_ck_to_daidai_webhook.js（作者未知）。
 */
 
 const $ = new Env("CookieFresh");
@@ -602,6 +602,67 @@ function jdUaFields(ua) {
     return out;
 }
 
+//机型/品牌只认明文：密文串（R4iS 前缀、长十六进制、长 base64 无空格）丢弃落 UA 兜底；
+//iPhone、iPhone17,2、Xiaomi 14 这类明文不能误杀（逗号、空格、连字符都放行）
+function jdPlainDevice(value) {
+    const v = String(value || "").trim();
+    if (!v || v.length > 64 || v.startsWith("R4iS")) return false;
+    if (!/^[A-Za-z0-9][A-Za-z0-9 .,_+()-]*$/.test(v) || !/[A-Za-z]/.test(v)) return false;
+    if (/^[A-Fa-f0-9]{24,}$/.test(v)) return false;
+    if (/^[A-Za-z0-9+/=_-]{24,}$/.test(v) && !v.includes(" ")) return false;
+    return true;
+}
+
+//tttparams 兜底：area/lng/lat 参数直传没抓到时，从请求体/URL 的 tttparams
+//（base64 JSON，可能 urlsafe）里解 gps_area/un_area/lbsArea/area 与 lng/lat
+function jdTttParams(c, params) {
+    let raw = jdClean(params && params.tttparams);
+    if (!raw) {
+        const hay = `${c.url || ""}&${typeof c.reqBody === "string" ? c.reqBody : ""}`;
+        raw = (hay.match(/tttparams[="':\s]+([A-Za-z0-9+/=_-]{20,})/) || [])[1] || "";
+    }
+    if (!raw || typeof atob !== "function") return {};
+    //值可能带前缀段：整串解不出时再试最后一段 base64
+    for (const cand of [raw, raw.split(/[^A-Za-z0-9+/=_-]/).pop()]) {
+        try {
+            let b64 = String(cand || "").replace(/-/g, "+").replace(/_/g, "/");
+            while (b64.length % 4) b64 += "=";
+            const obj = parseJson(decodeURIComponent(escape(atob(b64))));
+            if (obj && typeof obj === "object") return obj;
+        } catch (e) { /*换下一候选*/ }
+    }
+    return {};
+}
+
+//快递小哥 unionId 附带凭证项：微信两步对号与原生请求顺带抓共用同一 merge 结构
+function jdUnionIdExtra(pin, unionId) {
+    return {
+        envName: "KDXG_UNIONID", group: "京东",
+        value: `${pin}=${unionId}`,
+        merge: {
+            entries: [{ pin, value: `${pin}=${unionId}` }],
+            identityOf: (e) => e.pin,
+            parse: (v) => splitPasteSegments(v, "&").map((part) => {
+                const i = part.indexOf("=");
+                return i > 0 ? { pin: part.slice(0, i).trim(), value: part.trim() } : null;
+            }).filter(Boolean),
+            serialize: (entries) => entries.slice()
+                .sort((a, b) => String(a.pin).localeCompare(String(b.pin)))
+                .map((e) => e.value).join("&")
+        }
+    };
+}
+
+//原生请求顺带抓 unionId：参数直传优先，其次请求体/URL 按字段名找（shareUnionId 不算）
+function jdNativeUnionId(c, params) {
+    let unionId = jdClean(params && params.unionId);
+    if (!unionId) {
+        const hay = `${typeof c.reqBody === "string" ? c.reqBody : ""}&${c.url || ""}`;
+        unionId = jdClean((hay.match(/(?:^|[^A-Za-z])unionId\\?"?\s*[:=]\s*\\?"?([A-Za-z0-9_-]{8,128})/) || [])[1] || "");
+    }
+    return /^[A-Za-z0-9_-]{8,128}$/.test(unionId) ? unionId : "";
+}
+
 //身份用解码后的 pin，与 JD_COOKIE 段内 pt_pin 对齐（pt_pin 常为 URL 编码形态）。
 function parseJdWsck(value) {
     return splitPasteSegments(value, "&").map((part) => {
@@ -824,7 +885,10 @@ const SERVICES = [
                 return { noticeOnly: "京东快递小哥 unionId 已抓到，30 分钟内打开京东 App 抓一次 cookie 合并（多账号一个走完两步再换下一个）" };
             }
             const jar = parseCookieJar(c.headers.cookie);
-            const ptKey = jdClean(jar.pt_key || "");
+            //app_open 是未登录占位值、过短也不是真凭证：不算抓到、不覆盖已有凭证，
+            //落到下面 wskey-only 路径（带长效凭证时照常通知复制）
+            const ptKeyRaw = jdClean(jar.pt_key || "");
+            const ptKey = ptKeyRaw === "app_open" || ptKeyRaw.length < 10 ? "" : ptKeyRaw;
             const ptPin = safeDecode(jar.pt_pin || "");
             let ws = jdWskeyFromJar(jar);
             const wskeyOnly = ws ? "" : jdWskeyValue(jar);
@@ -832,6 +896,11 @@ const SERVICES = [
             if (!ptKey || !ptPin || /[&\r\n]/.test(ptPin)) {
                 //新版请求只带 wskey 不带 pin：按 60 秒内最近一次 pt 抓取的账号归属
                 let attribNote = "";
+                if (!ws && wskeyOnly && ptPin && !/[&\r\n]/.test(ptPin)) {
+                    //凭证是占位值但请求带账号：长效凭证按请求带的账号归属
+                    ws = { pin: ptPin, wskey: wskeyOnly };
+                    attribNote = "，本次请求凭证是占位值，按请求带的京东账号归属";
+                }
                 if (!ws && wskeyOnly) {
                     const recent = jdRecentPtPin();
                     if (!recent) {
@@ -869,37 +938,47 @@ const SERVICES = [
                 put("x-api-eid-token",
                     [c.headers["x-api-eid-token"], params["x-api-eid-token"], jar["3AB9D23F7A4B3CSS"]]
                         .map(jdClean).find((v) => v.startsWith("jdd") && v.length >= 100 && v.length <= 400));
-                put("wg-sdk-token", c.headers["wg-sdk-token"], (v) => v.startsWith("jdd01") && v.length >= 100);
+                //wg 头没有时从请求体/URL 按 jdd01 长串格式兜底，校验口径不变
+                const wgScan = (`${c.url || ""}&${typeof c.reqBody === "string" ? c.reqBody : ""}`
+                    .match(/jdd01[A-Za-z0-9_-]{95,}/) || [])[0] || "";
+                put("wg-sdk-token",
+                    [c.headers["wg-sdk-token"], wgScan].map(jdClean)
+                        .find((v) => v.startsWith("jdd01") && v.length >= 100));
                 for (const name of ["d_brand", "d_model", "osVersion", "build", "clientVersion"]) {
                     const v = jdClean(params[name]);
-                    //R4iS 开头是加密值不能用，落到 UA 兜底
-                    put(name, v && !v.startsWith("R4iS") ? v : uaFields[name],
-                        name === "build" ? (x) => /^\d{5,8}$/.test(x)
-                            : name === "clientVersion" || name === "osVersion" ? (x) => /^[\d.]+$/.test(x)
-                                : (x) => x.length <= 64);
+                    if (name === "d_brand" || name === "d_model") {
+                        //机型/品牌只认明文，密文丢弃落 UA 兜底；品牌还可由 partner 明文兜底
+                        const partner = name === "d_brand" && jdPlainDevice(params.partner) ? jdClean(params.partner) : "";
+                        put(name, jdPlainDevice(v) ? v : partner || uaFields[name], jdPlainDevice);
+                    } else {
+                        put(name, v || uaFields[name],
+                            name === "build" ? (x) => /^\d{5,8}$/.test(x) : (x) => /^[\d.]+$/.test(x));
+                    }
                 }
                 put("area", params.area, (v) => /^[\d_]+$/.test(v));
                 put("lng", params.lng, (v) => /^-?\d+(\.\d+)?$/.test(v));
                 put("lat", params.lat, (v) => /^-?\d+(\.\d+)?$/.test(v));
+                //area/lng/lat 直传没抓到且旧值也没有时，从 tttparams 解出来补齐，格式校验不变
+                if (!fields.area || !fields.lng || !fields.lat) {
+                    const ttt = jdTttParams(c, params);
+                    if (!fields.area) put("area", ttt.gps_area || ttt.un_area || ttt.lbsArea || ttt.area, (v) => /^[\d_]+$/.test(v));
+                    if (!fields.lng) put("lng", ttt.lng, (v) => /^-?\d+(\.\d+)?$/.test(v));
+                    if (!fields.lat) put("lat", ttt.lat, (v) => /^-?\d+(\.\d+)?$/.test(v));
+                }
                 //快递小哥 unionId 对号：缓存未过期就按当前账号合并，合并后清缓存防串号
                 const cached = parseJson($.getdata("jd_kdxg_unionid_pending")) || {};
+                let pendingUnionId = "";
                 if (cached.unionId && Date.now() - Number(cached.at || 0) < 30 * 60 * 1000) {
                     $.setdata("", "jd_kdxg_unionid_pending");
-                    extraExtras.push({
-                        envName: "KDXG_UNIONID", group: "京东",
-                        value: `${ptPin}=${cached.unionId}`,
-                        merge: {
-                            entries: [{ pin: ptPin, value: `${ptPin}=${cached.unionId}` }],
-                            identityOf: (e) => e.pin,
-                            parse: (v) => splitPasteSegments(v, "&").map((part) => {
-                                const i = part.indexOf("=");
-                                return i > 0 ? { pin: part.slice(0, i).trim(), value: part.trim() } : null;
-                            }).filter(Boolean),
-                            serialize: (entries) => entries.slice()
-                                .sort((a, b) => String(a.pin).localeCompare(String(b.pin)))
-                                .map((e) => e.value).join("&")
-                        }
-                    });
+                    pendingUnionId = cached.unionId;
+                    extraExtras.push(jdUnionIdExtra(ptPin, pendingUnionId));
+                }
+                //原生请求自带 unionId 时按当前账号直接合并，与微信两步对号并存；
+                //与缓存同值不重复推，重复通知靠指纹去重不刷屏
+                const nativeUnionId = jdNativeUnionId(c, params);
+                if (nativeUnionId && nativeUnionId !== pendingUnionId) {
+                    $.log(`${icon("info")} 京东原生请求顺带抓到快递小哥 unionId，按当前账号合并 KDXG_UNIONID`);
+                    extraExtras.push(jdUnionIdExtra(ptPin, nativeUnionId));
                 }
             }
             //本次请求同时带长效凭证就一并通知复制；pin 与 pt_pin 不一致也按 pin 自己的账号分开，不串号

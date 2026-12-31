@@ -13,7 +13,7 @@ function runCapture(globals) {
     const notes = [];
     const sandbox = {
       console: { log: () => {} },
-      setTimeout, clearTimeout, URL, TextEncoder, TextDecoder,
+      setTimeout, clearTimeout, URL, TextEncoder, TextDecoder, atob, btoa,
       $persistentStore: {
         read: (k) => (k in store ? store[k] : null),
         write: (v, k) => { store[k] = v; return true; }
@@ -96,7 +96,7 @@ test("无匹配 URL 静默放行", async () => {
 test("Egern 京东抓取通知带 clipboard action", async () => {
   const notes = [];
   const store = {};
-  const headers = new Map([["cookie", "pt_key=AAJk;pt_pin=jd_testpin;"], ["user-agent", "jdapp;iPhone"]]);
+  const headers = new Map([["cookie", "pt_key=AAJtestkey;pt_pin=jd_testpin;"], ["user-agent", "jdapp;iPhone"]]);
   const ctx = {
     request: { url: jdReq.url, method: "POST",
       headers: { forEach: (fn) => headers.forEach((v, k) => fn(v, k)) },
@@ -207,7 +207,7 @@ test("没填专属链接行为不变：只有 clipboard 无 openUrl", async () =
 test("Egern 填专属链接：通知 action openUrl", async () => {
   const notes = [];
   const store = {};
-  const headers = new Map([["cookie", "pt_key=AAJk;pt_pin=jd_testpin;"], ["user-agent", "jdapp;iPhone"]]);
+  const headers = new Map([["cookie", "pt_key=AAJtestkey;pt_pin=jd_testpin;"], ["user-agent", "jdapp;iPhone"]]);
   const ctx = {
     request: { url: jdReq.url, method: "POST",
       headers: { forEach: (fn) => headers.forEach((v, k) => fn(v, k)) },
@@ -258,4 +258,55 @@ test("龙湖抓取单对象格式", async () => {
       headers: { "x-lf-usertoken": "0123456789abcdef0123456789abcdef" } } });
   const clip = notes.map((x) => x.o && x.o.clipboard).filter(Boolean).join("\n");
   assert.match(clip, /0123456789abcdef0123456789abcdef/);
+});
+
+//京东字段兜底（与内部版同步）：tttparams/wg/占位拦截/机型明文/原生 unionId
+const JD_UA = "jdapp;iPhone;15.2.0;18.5;network/wifi;Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15;model/iPhone17,2;appBuild/169800;osVersion/18.5";
+function jdNativeReq(extraQuery = "", headers = {}, body = "body=%7B%7D") {
+  return {
+    url: `https://api.m.jd.com/client.action?functionId=beanTaskList&uuid=0123456789abcdef0123456789abcdef&clientVersion=15.2.0&build=169800&d_brand=iPhone&d_model=iPhone17,2&osVersion=18.5${extraQuery}`,
+    method: "POST",
+    headers: { Cookie: "pt_key=AAJtestkey123;pt_pin=jd_testpin;", "User-Agent": JD_UA,
+      "x-api-eid-token": "jdd" + "e".repeat(150), ...headers },
+    body
+  };
+}
+const clipOf = (notes) => notes.map((n) => n.o && n.o.clipboard).filter(Boolean).join("\n");
+
+test("京东 tttparams 兜底补 area/lng/lat，wg 请求体兜底", async () => {
+  const ttt = Buffer.from(JSON.stringify({ gps_area: "1_72_2799_0", lng: 116.397, lat: 39.908 }))
+    .toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const wg = "jdd01" + "w".repeat(120);
+  const { notes } = await runCapture({ $loon: "3.5.1", $argument: {},
+    $request: jdNativeReq("", {}, `body=${encodeURIComponent(JSON.stringify({ wg }))}&tttparams=${ttt}`) });
+  const clip = clipOf(notes);
+  assert.match(clip, /area=1_72_2799_0;lng=116\.397;lat=39\.908;/);
+  assert.ok(clip.includes(`wg-sdk-token=${wg};`), clip);
+});
+
+test("京东 pt_key 占位值不通知复制 cookie，带 wskey 时长效凭证照常", async () => {
+  const wskey = "AAJ" + "a".repeat(93);
+  const { notes } = await runCapture({ $loon: "3.5.1", $argument: {},
+    $request: jdNativeReq("", { Cookie: `pt_key=app_open;pt_pin=jd_testpin;wskey=${wskey};` }) });
+  const clip = clipOf(notes);
+  assert.ok(!clip.includes("app_open"), clip);
+  assert.ok(clip.includes(`pin=jd_testpin:wskey=${wskey};`), clip);
+});
+
+test("京东机型密文丢弃：品牌走 partner 明文，机型走 UA", async () => {
+  const req = jdNativeReq();
+  req.url = `https://api.m.jd.com/client.action?functionId=x&d_brand=${"ab12".repeat(10)}&d_model=QWxhZGRpbjpvcGVuIHNlc2FtZQ&partner=Xiaomi&uuid=0123456789abcdef0123456789abcdef`;
+  const { notes } = await runCapture({ $loon: "3.5.1", $argument: {}, $request: req });
+  const clip = clipOf(notes);
+  assert.match(clip, /d_brand=Xiaomi;/);
+  assert.match(clip, /d_model=iPhone17,2;/);
+});
+
+test("京东原生请求顺带抓 unionId 合并通知，shareUnionId 不误抓", async () => {
+  const r1 = await runCapture({ $loon: "3.5.1", $argument: {},
+    $request: jdNativeReq("&unionId=unionNative1") });
+  assert.ok(clipOf(r1.notes).includes("jd_testpin=unionNative1"), clipOf(r1.notes));
+  const r2 = await runCapture({ $loon: "3.5.1", $argument: {},
+    $request: jdNativeReq("&shareUnionId=shareOnly1") });
+  assert.ok(!clipOf(r2.notes).includes("shareOnly1"), clipOf(r2.notes));
 });

@@ -1,0 +1,83 @@
+#!name= CookieFresh 更新凭证
+#!desc= 抓到凭证发通知，点击通知复制，粘贴到薅不停续期。不直连任何面板，凭证只在本机。\nV1.1.0 26-12-31 09:40:00 只留每服务一个开关，QX 拆每服务独立资源
+#!author= @WalterYang
+#!homepage= https://github.com/WalterYang689/cookie-fresh
+#!loon_version= 3.5.1(983)
+#!date= 2026-12-31
+#!version= 1.1.0
+#!tag= 薅羊毛,凭证抓取
+
+[Argument]
+jd_enable = switch,true,tag=京东,desc=京东凭证抓取
+geely_enable = switch,true,tag=吉利汽车,desc=吉利汽车凭证抓取
+kkwp_enable = switch,true,tag=夸克网盘,desc=夸克网盘凭证抓取
+gqsh_enable = switch,true,tag=锅圈食汇,desc=锅圈食汇凭证抓取
+hshtl_enable = switch,true,tag=灰太狼,desc=灰太狼凭证抓取
+wt_enable = switch,true,tag=WeTalk,desc=WeTalk凭证抓取
+ydyp_enable = switch,true,tag=移动云盘,desc=移动云盘凭证抓取
+bilibili_enable = switch,true,tag=B站,desc=B站凭证抓取
+aliyun_enable = switch,true,tag=阿里云盘,desc=阿里云盘凭证抓取
+doubao_enable = switch,true,tag=豆包,desc=豆包凭证抓取
+bodian_enable = switch,true,tag=波点音乐,desc=波点音乐凭证抓取
+kugou_enable = switch,true,tag=酷狗概念版,desc=酷狗概念版凭证抓取
+wedome_enable = switch,true,tag=味多美,desc=味多美凭证抓取
+
+[Rule]
+
+# 京东长效凭证两域名放行，关插件自动恢复原拦截
+DOMAIN,sh.jd.com,DIRECT
+DOMAIN,im-x.jd.com,DIRECT
+
+[Script]
+
+# 京东：打开京东进种豆得豆页抓全参数、进「我的」页下拉抓长效凭证
+request if ${url} ~= /^https:\/\/(api\.m|me-api|plogin\.m|wq|home\.m|sh|im-x)\.jd\.com\//i then script("https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js", {${jd_enable}, ${geely_enable}, ${kkwp_enable}, ${gqsh_enable}, ${hshtl_enable}, ${wt_enable}, ${ydyp_enable}, ${bilibili_enable}, ${aliyun_enable}, ${doubao_enable}, ${bodian_enable}, ${kugou_enable}, ${wedome_enable}}) with enable=true, tag="CookieFresh-京东", timeout=30, requires_body=true
+
+# 京东快递小哥：微信小程序抽奖页签到抓 unionId
+request if ${url} ~= /^https:\/\/qiwei-front\.jdl\.com\/jingxiaoge\/lottery\/(signIn|join)/i then script("https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js", {${jd_enable}, ${geely_enable}, ${kkwp_enable}, ${gqsh_enable}, ${hshtl_enable}, ${wt_enable}, ${ydyp_enable}, ${bilibili_enable}, ${aliyun_enable}, ${doubao_enable}, ${bodian_enable}, ${kugou_enable}, ${wedome_enable}}) with enable=true, tag="CookieFresh-京东快递小哥", timeout=30, requires_body=true
+
+# 吉利汽车：打开吉利汽车进签到页
+request if ${url} ~= /^https:\/\/app\.geely\.com\/api\//i then script("https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js", {${jd_enable}, ${geely_enable}, ${kkwp_enable}, ${gqsh_enable}, ${hshtl_enable}, ${wt_enable}, ${ydyp_enable}, ${bilibili_enable}, ${aliyun_enable}, ${doubao_enable}, ${bodian_enable}, ${kugou_enable}, ${wedome_enable}}) with enable=true, tag="CookieFresh-吉利汽车", timeout=30
+
+# 夸克网盘：打开夸克网盘进签到页
+request if ${url} ~= /^https:\/\/drive-(m|member)\.quark\.cn\/1\/clouddrive\/capacity\/growth/i then script("https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js", {${jd_enable}, ${geely_enable}, ${kkwp_enable}, ${gqsh_enable}, ${hshtl_enable}, ${wt_enable}, ${ydyp_enable}, ${bilibili_enable}, ${aliyun_enable}, ${doubao_enable}, ${bodian_enable}, ${kugou_enable}, ${wedome_enable}}) with enable=true, tag="CookieFresh-夸克网盘", timeout=30
+
+# 锅圈食汇：打开锅圈小程序进会员或任务中心
+request if ${url} ~= /^https:\/\/apigw\.zzgqsh\.com\/mapp\/req\/customer\.(signInList|taskGroup)/i then script("https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js", {${jd_enable}, ${geely_enable}, ${kkwp_enable}, ${gqsh_enable}, ${hshtl_enable}, ${wt_enable}, ${ydyp_enable}, ${bilibili_enable}, ${aliyun_enable}, ${doubao_enable}, ${bodian_enable}, ${kugou_enable}, ${wedome_enable}}) with enable=true, tag="CookieFresh-锅圈食汇", timeout=30
+
+# 灰太狼：打开灰太狼进「我的」
+response if ${url} ~= /^https:\/\/app\.szhsbwc\.top\/admin\.php\/api\/User\/index/i then script("https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js", {${jd_enable}, ${geely_enable}, ${kkwp_enable}, ${gqsh_enable}, ${hshtl_enable}, ${wt_enable}, ${ydyp_enable}, ${bilibili_enable}, ${aliyun_enable}, ${doubao_enable}, ${bodian_enable}, ${kugou_enable}, ${wedome_enable}}) with enable=true, tag="CookieFresh-灰太狼", timeout=30, requires_body=true
+
+# WeTalk：打开 WeTalk 进「我的」
+request if ${url} ~= /^https:\/\/api\.wetalkapp\.com\/app\/(queryBalanceAndBonus|getProfile|getInviteCode|queryInviteInfo)/i then script("https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js", {${jd_enable}, ${geely_enable}, ${kkwp_enable}, ${gqsh_enable}, ${hshtl_enable}, ${wt_enable}, ${ydyp_enable}, ${bilibili_enable}, ${aliyun_enable}, ${doubao_enable}, ${bodian_enable}, ${kugou_enable}, ${wedome_enable}}) with enable=true, tag="CookieFresh-WeTalk", timeout=30, requires_body=true
+
+# WeTalk邀请码：进邀请页面自动记录
+response if ${url} ~= /^https:\/\/api\.wetalkapp\.com\/app\/getInviteCode/i then script("https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js", {${jd_enable}, ${geely_enable}, ${kkwp_enable}, ${gqsh_enable}, ${hshtl_enable}, ${wt_enable}, ${ydyp_enable}, ${bilibili_enable}, ${aliyun_enable}, ${doubao_enable}, ${bodian_enable}, ${kugou_enable}, ${wedome_enable}}) with enable=true, tag="CookieFresh-WeTalk邀请码", timeout=30, requires_body=true
+
+# 移动云盘：打开移动云盘进首页
+request if ${url} ~= /^https:\/\/user-njs\.yun\.139\.com\/user\//i then script("https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js", {${jd_enable}, ${geely_enable}, ${kkwp_enable}, ${gqsh_enable}, ${hshtl_enable}, ${wt_enable}, ${ydyp_enable}, ${bilibili_enable}, ${aliyun_enable}, ${doubao_enable}, ${bodian_enable}, ${kugou_enable}, ${wedome_enable}}) with enable=true, tag="CookieFresh-移动云盘", timeout=30
+
+# 移动云盘设备令牌：进「签到领云朵」页领一次云朵补齐
+request if ${url} ~= /^https:\/\/(mrp|m)\.mcloud\.139\.com\/ycloud\/signin\/page\/receiveV3/i then script("https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js", {${jd_enable}, ${geely_enable}, ${kkwp_enable}, ${gqsh_enable}, ${hshtl_enable}, ${wt_enable}, ${ydyp_enable}, ${bilibili_enable}, ${aliyun_enable}, ${doubao_enable}, ${bodian_enable}, ${kugou_enable}, ${wedome_enable}}) with enable=true, tag="CookieFresh-移动云盘设备令牌", timeout=30, requires_body=true
+
+# B站：打开哔哩哔哩任意页面
+request if ${url} ~= /^https:\/\/api\.bilibili\.com\//i then script("https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js", {${jd_enable}, ${geely_enable}, ${kkwp_enable}, ${gqsh_enable}, ${hshtl_enable}, ${wt_enable}, ${ydyp_enable}, ${bilibili_enable}, ${aliyun_enable}, ${doubao_enable}, ${bodian_enable}, ${kugou_enable}, ${wedome_enable}}) with enable=true, tag="CookieFresh-B站", timeout=30
+
+# 阿里云盘：打开阿里云盘停留几秒等登录态刷新
+response if ${url} ~= /^https:\/\/auth\.(alipan|aliyundrive)\.com\/v2\/account\/token/i then script("https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js", {${jd_enable}, ${geely_enable}, ${kkwp_enable}, ${gqsh_enable}, ${hshtl_enable}, ${wt_enable}, ${ydyp_enable}, ${bilibili_enable}, ${aliyun_enable}, ${doubao_enable}, ${bodian_enable}, ${kugou_enable}, ${wedome_enable}}) with enable=true, tag="CookieFresh-阿里云盘", timeout=30, requires_body=true
+
+# 豆包：Safari 打开 www.doubao.com 登录后进对话页
+request if ${url} ~= /^https:\/\/www\.doubao\.com\/(chat(\/|\?|$)|(\?|$))/i then script("https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js", {${jd_enable}, ${geely_enable}, ${kkwp_enable}, ${gqsh_enable}, ${hshtl_enable}, ${wt_enable}, ${ydyp_enable}, ${bilibili_enable}, ${aliyun_enable}, ${doubao_enable}, ${bodian_enable}, ${kugou_enable}, ${wedome_enable}}) with enable=true, tag="CookieFresh-豆包", timeout=30
+
+# 波点音乐：打开波点音乐进赚钱页
+request if ${url} ~= /^https:\/\/bd-api\.kuwo\.cn\/api\/advert\/earning\/h5\//i then script("https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js", {${jd_enable}, ${geely_enable}, ${kkwp_enable}, ${gqsh_enable}, ${hshtl_enable}, ${wt_enable}, ${ydyp_enable}, ${bilibili_enable}, ${aliyun_enable}, ${doubao_enable}, ${bodian_enable}, ${kugou_enable}, ${wedome_enable}}) with enable=true, tag="CookieFresh-波点音乐", timeout=30
+
+# 酷狗概念版：打开酷狗概念版进任务中心
+request if ${url} ~= /^https:\/\/gateway\.kugou\.com\/yutc\/youth\//i then script("https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js", {${jd_enable}, ${geely_enable}, ${kkwp_enable}, ${gqsh_enable}, ${hshtl_enable}, ${wt_enable}, ${ydyp_enable}, ${bilibili_enable}, ${aliyun_enable}, ${doubao_enable}, ${bodian_enable}, ${kugou_enable}, ${wedome_enable}}) with enable=true, tag="CookieFresh-酷狗概念版", timeout=30
+
+# 味多美：微信小程序「味多美」进「我的/会员」页
+response if ${url} ~= /^https:\/\/scrm-b\.zjian\.net\/api\/member\/(minaLogin|find)/i then script("https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js", {${jd_enable}, ${geely_enable}, ${kkwp_enable}, ${gqsh_enable}, ${hshtl_enable}, ${wt_enable}, ${ydyp_enable}, ${bilibili_enable}, ${aliyun_enable}, ${doubao_enable}, ${bodian_enable}, ${kugou_enable}, ${wedome_enable}}) with enable=true, tag="CookieFresh-味多美", timeout=30, requires_body=true
+
+[MITM]
+
+hostname = api.m.jd.com, me-api.jd.com, plogin.m.jd.com, wq.jd.com, home.m.jd.com, sh.jd.com, im-x.jd.com, qiwei-front.jdl.com, app.geely.com, drive-m.quark.cn, drive-member.quark.cn, apigw.zzgqsh.com, app.szhsbwc.top, api.wetalkapp.com, user-njs.yun.139.com, mrp.mcloud.139.com, m.mcloud.139.com, api.bilibili.com, auth.alipan.com, auth.aliyundrive.com, www.doubao.com, bd-api.kuwo.cn, gateway.kugou.com, scrm-b.zjian.net

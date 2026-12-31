@@ -1,0 +1,158 @@
+// 多客户端 mock 单测：node --test tests/
+const { test } = require("node:test");
+const assert = require("node:assert");
+const fs = require("node:fs");
+const vm = require("node:vm");
+const path = require("node:path");
+
+const code = fs.readFileSync(path.join(__dirname, "../scripts/capture.js"), "utf8");
+
+function runCapture(globals) {
+  return new Promise((resolve) => {
+    const store = {};
+    const notes = [];
+    const sandbox = {
+      console: { log: () => {} },
+      setTimeout, clearTimeout, URL, TextEncoder, TextDecoder,
+      $persistentStore: {
+        read: (k) => (k in store ? store[k] : null),
+        write: (v, k) => { store[k] = v; return true; }
+      },
+      $prefs: {
+        valueForKey: (k) => (k in store ? store[k] : null),
+        setValueForKey: (v, k) => { store[k] = v; return true; }
+      },
+      $notification: { post: (t, s, b, o) => notes.push({ t, s, b, o }) },
+      $notify: (t, s, b, o) => notes.push({ t, s, b, o }),
+      $httpClient: { get: (o, cb) => cb("offline"), post: (o, cb) => cb("offline") },
+      $task: { fetch: () => Promise.reject(new Error("offline")) },
+      $done: () => resolve({ store, notes }),
+      ...globals
+    };
+    if (!("$task" in globals)) delete sandbox.$task;
+    if ("$task" in globals) delete sandbox.$notification;
+    vm.createContext(sandbox);
+    vm.runInContext(code, sandbox);
+  });
+}
+
+const jdReq = {
+  url: "https://api.m.jd.com/client.action?functionId=plantBeanIndex",
+  method: "POST",
+  headers: { Cookie: "pt_key=AAJtestkey;pt_pin=jd_testpin;", "User-Agent": "jdapp;iPhone;15.0" },
+  body: ""
+};
+
+test("Loon 京东抓取通知带 clipboard", async () => {
+  const { notes } = await runCapture({ $loon: "3.5.1", $request: jdReq, $argument: {} });
+  assert.ok(notes.length >= 1, "应有通知");
+  const clip = notes.map((n) => n.o && n.o.clipboard).filter(Boolean).join("\n");
+  assert.match(clip, /pt_pin=jd_testpin/);
+});
+
+test("Quantumult X 京东抓取通知带 update-pasteboard", async () => {
+  const { notes } = await runCapture({ $task: { fetch: () => Promise.reject(new Error("x")) }, $request: jdReq });
+  const clip = notes.map((n) => n.o && n.o["update-pasteboard"]).filter(Boolean).join("\n");
+  assert.match(clip, /pt_pin=jd_testpin/);
+});
+
+test("Surge 每服务开关关闭不抓", async () => {
+  const { notes } = await runCapture({
+    $environment: { "surge-version": "5.0" }, $request: jdReq,
+    $argument: "jd_enable=false"
+  });
+  assert.strictEqual(notes.length, 0);
+});
+
+test("Surge 京东抓取通知带 clipboard action", async () => {
+  const { notes } = await runCapture({
+    $environment: { "surge-version": "5.0" }, $request: jdReq, $argument: "jd_enable=true"
+  });
+  const clip = notes.map((n) => n.o && n.o.action === "clipboard" && n.o.text).filter(Boolean).join("\n");
+  assert.match(clip, /pt_pin=jd_testpin/);
+});
+
+test("Stash 京东抓取", async () => {
+  const { notes } = await runCapture({
+    $environment: { "stash-version": "2.0" }, $request: jdReq,
+    $argument: JSON.stringify({ jd_enable: true })
+  });
+  assert.ok(notes.length >= 1);
+});
+
+test("Shadowrocket 京东抓取", async () => {
+  const { notes } = await runCapture({ $rocket: "2.2", $request: jdReq, $argument: "jd_enable=true" });
+  assert.ok(notes.length >= 1);
+});
+
+test("无匹配 URL 静默放行", async () => {
+  const { notes } = await runCapture({
+    $loon: "3.5.1", $argument: {},
+    $request: { url: "https://example.com/", method: "GET", headers: {} }
+  });
+  assert.strictEqual(notes.length, 0);
+});
+
+test("Egern 京东抓取通知带 clipboard action", async () => {
+  const notes = [];
+  const store = {};
+  const headers = new Map([["cookie", "pt_key=AAJk;pt_pin=jd_testpin;"], ["user-agent", "jdapp;iPhone"]]);
+  const ctx = {
+    request: { url: jdReq.url, method: "POST",
+      headers: { forEach: (fn) => headers.forEach((v, k) => fn(v, k)) },
+      text: async () => "" },
+    env: {},
+    storage: { get: (k) => store[k], set: (k, v) => { store[k] = v; } },
+    notify: (n) => notes.push(n),
+    http: { get: async () => { throw new Error("offline"); }, post: async () => { throw new Error("offline"); } }
+  };
+  const mod = await import("../scripts/egern.js");
+  await mod.default(ctx);
+  const clip = notes.map((n) => n.action && n.action.type === "clipboard" && n.action.text).filter(Boolean).join("\n");
+  assert.match(clip, /pt_pin=jd_testpin/);
+});
+
+// 版本守门：VERSION 单一真相源，六配置+脚本+README+更新日志必须同版，漏升版号即红
+test("version single source of truth", () => {
+  const root = path.join(__dirname, "..");
+  const v = fs.readFileSync(path.join(root, "VERSION"), "utf8").trim();
+  assert.match(v, /^\d+\.\d+\.\d+$/);
+  const files = ["loon/cookie-fresh.lpx","surge/cookie-fresh.sgmodule","quantumultx/cookie-fresh.snippet",
+    "shadowrocket/cookie-fresh.module","stash/cookie-fresh.stoverride","egern/cookie-fresh.yaml",
+    "scripts/capture.js","scripts/egern.js","README.md","CHANGELOG.md"];
+  for (const f of files) {
+    const t = fs.readFileSync(path.join(root, f), "utf8");
+    assert.ok(t.includes("V" + v) || t.includes("version= " + v), f + " missing V" + v);
+  }
+  const cl = fs.readFileSync(path.join(root, "CHANGELOG.md"), "utf8");
+  assert.ok(cl.indexOf("## V" + v) > -1 && cl.indexOf("## V" + v) < cl.indexOf("## V", cl.indexOf("## V" + v) + 5) || !cl.includes("## V", cl.indexOf("## V" + v) + 5), "CHANGELOG top entry must be current version");
+});
+
+// 开关口径守门（Young 2026-12-31）：只留 13 服务开关，无总开关/本地开关；
+// QX 每服务独立资源；脚本无 http 外发能力、无面板残留词
+test("switches: only per-service, QX per-service snippets, no residue", () => {
+  const root = path.join(__dirname, "..");
+  const svc = ["jd","geely","kkwp","gqsh","hshtl","wt","ydyp","bilibili","aliyun","doubao","bodian","kugou","wedome"];
+  const all = ["loon/cookie-fresh.lpx","surge/cookie-fresh.sgmodule","shadowrocket/cookie-fresh.module",
+    "stash/cookie-fresh.stoverride","egern/cookie-fresh.yaml","scripts/capture.js","scripts/egern.js","README.md"];
+  for (const f of all) {
+    const t = fs.readFileSync(path.join(root, f), "utf8");
+    assert.ok(!t.includes("cookie_enable") && !t.includes("local_enable"), f + " 多余开关残留");
+  }
+  for (const id of svc) {
+    const t = fs.readFileSync(path.join(root, "quantumultx", id + ".snippet"), "utf8");
+    assert.ok(t.includes("capture.js") && t.includes("hostname ="), id + " QX 独立条不完整");
+    for (const line of t.split("\n")) {
+      const m = line.match(/^(\^https:\S+) url script-/);
+      if (m) assert.doesNotThrow(() => new RegExp(m[1]), id + " 正则编译失败");
+    }
+  }
+  const cap = fs.readFileSync(path.join(root, "scripts/capture.js"), "utf8");
+  for (const bad of ["runScript", "$httpClient", "$task.fetch", "自动对号同步", "重跑"])
+    assert.ok(!cap.includes(bad), "capture.js 残留 " + bad);
+  // 规则正则全编译（生成器 RULES 是六配置同一来源）
+  const gen = fs.readFileSync(path.join(root, "tools/gen_configs.py"), "utf8");
+  const pats = [...gen.matchAll(/r"(\^https:[^"]+)"/g)].map((m) => m[1]);
+  assert.strictEqual(pats.length, 16);
+  for (const pat of pats) assert.doesNotThrow(() => new RegExp(pat), pat);
+});

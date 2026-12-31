@@ -1,0 +1,10 @@
+# CookieFresh 更新凭证 V1.1.0 WeTalk
+# 抓到凭证发通知，点击通知复制，粘贴到薅不停续期。不直连任何面板，凭证只在本机。
+# QX 无参数：这条资源开=抓，关=不抓
+
+# WeTalk：打开 WeTalk 进「我的」
+^https://api\.wetalkapp\.com/app/(queryBalanceAndBonus|getProfile|getInviteCode|queryInviteInfo) url script-request-body https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js
+# WeTalk邀请码：进邀请页面自动记录
+^https://api\.wetalkapp\.com/app/getInviteCode url script-response-body https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js
+
+hostname = api.wetalkapp.com

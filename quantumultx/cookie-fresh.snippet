@@ -1,0 +1,38 @@
+# CookieFresh 更新凭证 V1.1.0 整包
+# 抓到凭证发通知，点击通知复制，粘贴到薅不停续期。不直连任何面板，凭证只在本机。
+# QX 无参数：这条资源开=抓，关=不抓
+
+# 京东：打开京东进种豆得豆页抓全参数、进「我的」页下拉抓长效凭证
+^https://(api\.m|me-api|plogin\.m|wq|home\.m|sh|im-x)\.jd\.com/ url script-request-body https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js
+# 京东快递小哥：微信小程序抽奖页签到抓 unionId
+^https://qiwei-front\.jdl\.com/jingxiaoge/lottery/(signIn|join) url script-request-body https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js
+# 吉利汽车：打开吉利汽车进签到页
+^https://app\.geely\.com/api/ url script-request-header https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js
+# 夸克网盘：打开夸克网盘进签到页
+^https://drive-(m|member)\.quark\.cn/1/clouddrive/capacity/growth url script-request-header https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js
+# 锅圈食汇：打开锅圈小程序进会员或任务中心
+^https://apigw\.zzgqsh\.com/mapp/req/customer\.(signInList|taskGroup) url script-request-header https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js
+# 灰太狼：打开灰太狼进「我的」
+^https://app\.szhsbwc\.top/admin\.php/api/User/index url script-response-body https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js
+# WeTalk：打开 WeTalk 进「我的」
+^https://api\.wetalkapp\.com/app/(queryBalanceAndBonus|getProfile|getInviteCode|queryInviteInfo) url script-request-body https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js
+# WeTalk邀请码：进邀请页面自动记录
+^https://api\.wetalkapp\.com/app/getInviteCode url script-response-body https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js
+# 移动云盘：打开移动云盘进首页
+^https://user-njs\.yun\.139\.com/user/ url script-request-header https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js
+# 移动云盘设备令牌：进「签到领云朵」页领一次云朵补齐
+^https://(mrp|m)\.mcloud\.139\.com/ycloud/signin/page/receiveV3 url script-request-body https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js
+# B站：打开哔哩哔哩任意页面
+^https://api\.bilibili\.com/ url script-request-header https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js
+# 阿里云盘：打开阿里云盘停留几秒等登录态刷新
+^https://auth\.(alipan|aliyundrive)\.com/v2/account/token url script-response-body https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js
+# 豆包：Safari 打开 www.doubao.com 登录后进对话页
+^https://www\.doubao\.com/(chat(/|\?|$)|(\?|$)) url script-request-header https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js
+# 波点音乐：打开波点音乐进赚钱页
+^https://bd-api\.kuwo\.cn/api/advert/earning/h5/ url script-request-header https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js
+# 酷狗概念版：打开酷狗概念版进任务中心
+^https://gateway\.kugou\.com/yutc/youth/ url script-request-header https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js
+# 味多美：微信小程序「味多美」进「我的/会员」页
+^https://scrm-b\.zjian\.net/api/member/(minaLogin|find) url script-response-body https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js
+
+hostname = api.m.jd.com, me-api.jd.com, plogin.m.jd.com, wq.jd.com, home.m.jd.com, sh.jd.com, im-x.jd.com, qiwei-front.jdl.com, app.geely.com, drive-m.quark.cn, drive-member.quark.cn, apigw.zzgqsh.com, app.szhsbwc.top, api.wetalkapp.com, user-njs.yun.139.com, mrp.mcloud.139.com, m.mcloud.139.com, api.bilibili.com, auth.alipan.com, auth.aliyundrive.com, www.doubao.com, bd-api.kuwo.cn, gateway.kugou.com, scrm-b.zjian.net

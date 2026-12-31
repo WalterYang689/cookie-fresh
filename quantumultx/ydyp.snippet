@@ -1,0 +1,10 @@
+# CookieFresh 更新凭证 V1.1.0 移动云盘
+# 抓到凭证发通知，点击通知复制，粘贴到薅不停续期。不直连任何面板，凭证只在本机。
+# QX 无参数：这条资源开=抓，关=不抓
+
+# 移动云盘：打开移动云盘进首页
+^https://user-njs\.yun\.139\.com/user/ url script-request-header https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js
+# 移动云盘设备令牌：进「签到领云朵」页领一次云朵补齐
+^https://(mrp|m)\.mcloud\.139\.com/ycloud/signin/page/receiveV3 url script-request-body https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js
+
+hostname = user-njs.yun.139.com, mrp.mcloud.139.com, m.mcloud.139.com

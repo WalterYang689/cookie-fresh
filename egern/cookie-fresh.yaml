@@ -1,0 +1,179 @@
+name: CookieFresh 更新凭证
+description: 抓到凭证发通知，点击通知复制，粘贴到薅不停续期。不直连任何面板，凭证只在本机。 V1.1.0
+author: "@WalterYang"
+env_schema:
+  jd_enable:
+    name: 京东
+    options: ["true", "false"]
+    default_value: "true"
+  geely_enable:
+    name: 吉利汽车
+    options: ["true", "false"]
+    default_value: "true"
+  kkwp_enable:
+    name: 夸克网盘
+    options: ["true", "false"]
+    default_value: "true"
+  gqsh_enable:
+    name: 锅圈食汇
+    options: ["true", "false"]
+    default_value: "true"
+  hshtl_enable:
+    name: 灰太狼
+    options: ["true", "false"]
+    default_value: "true"
+  wt_enable:
+    name: WeTalk
+    options: ["true", "false"]
+    default_value: "true"
+  ydyp_enable:
+    name: 移动云盘
+    options: ["true", "false"]
+    default_value: "true"
+  bilibili_enable:
+    name: B站
+    options: ["true", "false"]
+    default_value: "true"
+  aliyun_enable:
+    name: 阿里云盘
+    options: ["true", "false"]
+    default_value: "true"
+  doubao_enable:
+    name: 豆包
+    options: ["true", "false"]
+    default_value: "true"
+  bodian_enable:
+    name: 波点音乐
+    options: ["true", "false"]
+    default_value: "true"
+  kugou_enable:
+    name: 酷狗概念版
+    options: ["true", "false"]
+    default_value: "true"
+  wedome_enable:
+    name: 味多美
+    options: ["true", "false"]
+    default_value: "true"
+scriptings:
+  - http_request:
+      name: CookieFresh-京东
+      match: "^https://(api\\.m|me-api|plogin\\.m|wq|home\\.m|sh|im-x)\\.jd\\.com/"
+      script_url: "https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/egern.js"
+      body_required: true
+      timeout: 30
+  - http_request:
+      name: CookieFresh-京东快递小哥
+      match: "^https://qiwei-front\\.jdl\\.com/jingxiaoge/lottery/(signIn|join)"
+      script_url: "https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/egern.js"
+      body_required: true
+      timeout: 30
+  - http_request:
+      name: CookieFresh-吉利汽车
+      match: "^https://app\\.geely\\.com/api/"
+      script_url: "https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/egern.js"
+      body_required: false
+      timeout: 30
+  - http_request:
+      name: CookieFresh-夸克网盘
+      match: "^https://drive-(m|member)\\.quark\\.cn/1/clouddrive/capacity/growth"
+      script_url: "https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/egern.js"
+      body_required: false
+      timeout: 30
+  - http_request:
+      name: CookieFresh-锅圈食汇
+      match: "^https://apigw\\.zzgqsh\\.com/mapp/req/customer\\.(signInList|taskGroup)"
+      script_url: "https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/egern.js"
+      body_required: false
+      timeout: 30
+  - http_response:
+      name: CookieFresh-灰太狼
+      match: "^https://app\\.szhsbwc\\.top/admin\\.php/api/User/index"
+      script_url: "https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/egern.js"
+      body_required: true
+      timeout: 30
+  - http_request:
+      name: CookieFresh-WeTalk
+      match: "^https://api\\.wetalkapp\\.com/app/(queryBalanceAndBonus|getProfile|getInviteCode|queryInviteInfo)"
+      script_url: "https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/egern.js"
+      body_required: true
+      timeout: 30
+  - http_response:
+      name: CookieFresh-WeTalk邀请码
+      match: "^https://api\\.wetalkapp\\.com/app/getInviteCode"
+      script_url: "https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/egern.js"
+      body_required: true
+      timeout: 30
+  - http_request:
+      name: CookieFresh-移动云盘
+      match: "^https://user-njs\\.yun\\.139\\.com/user/"
+      script_url: "https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/egern.js"
+      body_required: false
+      timeout: 30
+  - http_request:
+      name: CookieFresh-移动云盘设备令牌
+      match: "^https://(mrp|m)\\.mcloud\\.139\\.com/ycloud/signin/page/receiveV3"
+      script_url: "https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/egern.js"
+      body_required: true
+      timeout: 30
+  - http_request:
+      name: CookieFresh-B站
+      match: "^https://api\\.bilibili\\.com/"
+      script_url: "https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/egern.js"
+      body_required: false
+      timeout: 30
+  - http_response:
+      name: CookieFresh-阿里云盘
+      match: "^https://auth\\.(alipan|aliyundrive)\\.com/v2/account/token"
+      script_url: "https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/egern.js"
+      body_required: true
+      timeout: 30
+  - http_request:
+      name: CookieFresh-豆包
+      match: "^https://www\\.doubao\\.com/(chat(/|\\?|$)|(\\?|$))"
+      script_url: "https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/egern.js"
+      body_required: false
+      timeout: 30
+  - http_request:
+      name: CookieFresh-波点音乐
+      match: "^https://bd-api\\.kuwo\\.cn/api/advert/earning/h5/"
+      script_url: "https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/egern.js"
+      body_required: false
+      timeout: 30
+  - http_request:
+      name: CookieFresh-酷狗概念版
+      match: "^https://gateway\\.kugou\\.com/yutc/youth/"
+      script_url: "https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/egern.js"
+      body_required: false
+      timeout: 30
+  - http_response:
+      name: CookieFresh-味多美
+      match: "^https://scrm-b\\.zjian\\.net/api/member/(minaLogin|find)"
+      script_url: "https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/egern.js"
+      body_required: true
+      timeout: 30
+mitm:
+  hostnames:
+    - "api.m.jd.com"
+    - "me-api.jd.com"
+    - "plogin.m.jd.com"
+    - "wq.jd.com"
+    - "home.m.jd.com"
+    - "sh.jd.com"
+    - "im-x.jd.com"
+    - "qiwei-front.jdl.com"
+    - "app.geely.com"
+    - "drive-m.quark.cn"
+    - "drive-member.quark.cn"
+    - "apigw.zzgqsh.com"
+    - "app.szhsbwc.top"
+    - "api.wetalkapp.com"
+    - "user-njs.yun.139.com"
+    - "mrp.mcloud.139.com"
+    - "m.mcloud.139.com"
+    - "api.bilibili.com"
+    - "auth.alipan.com"
+    - "auth.aliyundrive.com"
+    - "www.doubao.com"
+    - "bd-api.kuwo.cn"
+    - "gateway.kugou.com"
+    - "scrm-b.zjian.net"

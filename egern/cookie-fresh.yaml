@@ -1,5 +1,5 @@
 name: CookieFresh 更新凭证
-description: 抓到凭证发通知，点击通知复制，粘贴到薅不停续期。不直连任何面板，凭证只在本机。 V1.1.0
+description: 抓到凭证发通知，点击通知复制，粘贴到薅不停续期。不直连任何面板，凭证只在本机。 V1.1.1
 author: "@WalterYang"
 env_schema:
   jd_enable:

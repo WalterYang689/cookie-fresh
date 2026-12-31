@@ -1,8 +1,8 @@
-# CookieFresh 更新凭证 V1.1.0 阿里云盘
+# CookieFresh 更新凭证 V1.1.1 阿里云盘
 # 抓到凭证发通知，点击通知复制，粘贴到薅不停续期。不直连任何面板，凭证只在本机。
 # QX 无参数：这条资源开=抓，关=不抓
 
-# 阿里云盘：打开阿里云盘停留几秒等登录态刷新
+# 阿里云盘：打开阿里云盘 App 等它自动刷新登录态时抓（长时间没打开更容易触发；没发通知就是本次没刷新，过会儿再打开试）
 ^https://auth\.(alipan|aliyundrive)\.com/v2/account/token url script-response-body https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js
 
 hostname = auth.alipan.com, auth.aliyundrive.com

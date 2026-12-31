@@ -1,16 +1,16 @@
-# CookieFresh 更新凭证 V1.1.0 整包
+# CookieFresh 更新凭证 V1.1.1 整包
 # 抓到凭证发通知，点击通知复制，粘贴到薅不停续期。不直连任何面板，凭证只在本机。
 # QX 无参数：这条资源开=抓，关=不抓
 
-# 京东：打开京东进种豆得豆页抓全参数、进「我的」页下拉抓长效凭证
+# 京东：打开京东 App 逛一逛抓 cookie 和设备参数（差参数时进种豆得豆页补齐），进「我的」页下拉或「设置→账号与安全」抓长效凭证 wskey
 ^https://(api\.m|me-api|plogin\.m|wq|home\.m|sh|im-x)\.jd\.com/ url script-request-body https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js
-# 京东快递小哥：微信小程序抽奖页签到抓 unionId
+# 京东快递小哥：微信小程序京东快递小哥抽奖页签到/参与抽奖抓 unionId，30 分钟内再打开京东 App 抓一次 cookie 自动对号合并
 ^https://qiwei-front\.jdl\.com/jingxiaoge/lottery/(signIn|join) url script-request-body https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js
-# 吉利汽车：打开吉利汽车进签到页
+# 吉利汽车：打开吉利汽车 App 刷新任意页面（接口带 token 即抓，不必进签到页）
 ^https://app\.geely\.com/api/ url script-request-header https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js
 # 夸克网盘：打开夸克网盘进签到页
 ^https://drive-(m|member)\.quark\.cn/1/clouddrive/capacity/growth url script-request-header https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js
-# 锅圈食汇：打开锅圈小程序进会员或任务中心
+# 锅圈食汇：打开锅圈食汇小程序进签到页或任务中心
 ^https://apigw\.zzgqsh\.com/mapp/req/customer\.(signInList|taskGroup) url script-request-header https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js
 # 灰太狼：打开灰太狼进「我的」
 ^https://app\.szhsbwc\.top/admin\.php/api/User/index url script-response-body https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js
@@ -22,9 +22,9 @@
 ^https://user-njs\.yun\.139\.com/user/ url script-request-header https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js
 # 移动云盘设备令牌：进「签到领云朵」页领一次云朵补齐
 ^https://(mrp|m)\.mcloud\.139\.com/ycloud/signin/page/receiveV3 url script-request-body https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js
-# B站：打开哔哩哔哩任意页面
+# B站：打开哔哩哔哩 App 浏览或刷新任意页面
 ^https://api\.bilibili\.com/ url script-request-header https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js
-# 阿里云盘：打开阿里云盘停留几秒等登录态刷新
+# 阿里云盘：打开阿里云盘 App 等它自动刷新登录态时抓（长时间没打开更容易触发；没发通知就是本次没刷新，过会儿再打开试）
 ^https://auth\.(alipan|aliyundrive)\.com/v2/account/token url script-response-body https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js
 # 豆包：Safari 打开 www.doubao.com 登录后进对话页
 ^https://www\.doubao\.com/(chat(/|\?|$)|(\?|$)) url script-request-header https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js

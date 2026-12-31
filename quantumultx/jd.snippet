@@ -1,10 +1,10 @@
-# CookieFresh 更新凭证 V1.1.0 京东
+# CookieFresh 更新凭证 V1.1.1 京东
 # 抓到凭证发通知，点击通知复制，粘贴到薅不停续期。不直连任何面板，凭证只在本机。
 # QX 无参数：这条资源开=抓，关=不抓
 
-# 京东：打开京东进种豆得豆页抓全参数、进「我的」页下拉抓长效凭证
+# 京东：打开京东 App 逛一逛抓 cookie 和设备参数（差参数时进种豆得豆页补齐），进「我的」页下拉或「设置→账号与安全」抓长效凭证 wskey
 ^https://(api\.m|me-api|plogin\.m|wq|home\.m|sh|im-x)\.jd\.com/ url script-request-body https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js
-# 京东快递小哥：微信小程序抽奖页签到抓 unionId
+# 京东快递小哥：微信小程序京东快递小哥抽奖页签到/参与抽奖抓 unionId，30 分钟内再打开京东 App 抓一次 cookie 自动对号合并
 ^https://qiwei-front\.jdl\.com/jingxiaoge/lottery/(signIn|join) url script-request-body https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js
 
 hostname = api.m.jd.com, me-api.jd.com, plogin.m.jd.com, wq.jd.com, home.m.jd.com, sh.jd.com, im-x.jd.com, qiwei-front.jdl.com

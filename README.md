@@ -1,4 +1,4 @@
-# CookieFresh 更新凭证 V1.1.0
+# CookieFresh 更新凭证 V1.1.1
 
 抓取各 App 登录凭证，点击通知复制，再粘贴到薅不停对应脚本详情里续期。
 
@@ -6,7 +6,7 @@
 
 ## 订阅链接（按你用的 App 选一个）
 
-| 客户端 | 订阅链接（当前版本 V1.1.0） |
+| 客户端 | 订阅链接（当前版本 V1.1.1） |
 |---|---|
 | Loon | https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/loon/cookie-fresh.lpx |
 | Surge | https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/surge/cookie-fresh.sgmodule |
@@ -33,27 +33,27 @@ Egern 一键导入：`egern:/modules/new?name=CookieFresh&url=https%3A%2F%2Fraw.
 2. **点击通知**，凭证自动复制到剪贴板。
 3. 打开薅不停对应脚本详情，点「粘贴续期」，粘贴保存。
 
-多账号：切换账号后打开 App 抓一次自动追加，剪贴板装全部账号。
-京东长效凭证（wskey）和快递小哥 unionId 会单独发一条通知复制，粘贴到对应位置。
+多账号：多数服务切换账号后打开 App 抓一次自动追加，剪贴板装全部账号；锅圈食汇分不清账号，靠插件参数槽位区分（默认槽位 1，第二个账号先把槽位改成 2 再抓）。
+京东长效凭证（wskey）单独发一条通知复制，粘贴到对应位置；快递小哥 unionId 先在小程序抽奖页抓到缓存，30 分钟内再打开京东 App 抓一次 cookie，会自动对号合并进附带凭证通知。
 Stash / 小火箭点击通知复制未经官方确认，复制不到时看脚本日志，凭证完整打印在日志里。
 
 ## 支持服务
 
 | 服务 | 打开哪里抓 |
 |---|---|
-| 京东 | 进种豆得豆页抓全参数、进「我的」页下拉抓长效凭证；快递小哥 unionId 在微信小程序抽奖页签到抓 |
-| 吉利汽车 | 进签到页 |
-| 夸克网盘 | 进签到页 |
-| 锅圈食汇 | 小程序进会员或任务中心 |
-| 灰太狼 | 进「我的」 |
-| WeTalk | 进「我的」 |
-| 移动云盘 | 进首页；设备令牌进「签到领云朵」页领一次云朵补齐 |
-| B站 | 打开任意页面 |
-| 阿里云盘 | 打开停留几秒等登录态刷新 |
-| 豆包 | Safari 打开 www.doubao.com 登录后进对话页（不要开豆包 App） |
-| 波点音乐 | 进赚钱页 |
-| 酷狗概念版 | 进任务中心 |
-| 味多美 | 微信小程序进「我的/会员」页 |
+| <img src="icon/jd.jpg" width="28"> 京东 | 打开京东 App 逛一逛抓 cookie 和设备参数（差参数时进种豆得豆页补齐），进「我的」页下拉或「设置→账号与安全」抓长效凭证 wskey；快递小哥 unionId 在微信小程序抽奖页签到/参与抽奖抓，30 分钟内再打开京东 App 对号合并 |
+| <img src="icon/geely.png" width="28"> 吉利汽车 | 打开吉利汽车 App 刷新任意页面（接口带 token 即抓，不必进签到页） |
+| <img src="icon/kkwp.png" width="28"> 夸克网盘 | 进签到页 |
+| <img src="icon/gqsh.png" width="28"> 锅圈食汇 | 微信小程序进签到页或任务中心 |
+| <img src="icon/hshtl.jpg" width="28"> 灰太狼 | 进「我的」 |
+| <img src="icon/wt.png" width="28"> WeTalk | 进「我的」等余额加载完成 |
+| <img src="icon/ydyp.png" width="28"> 移动云盘 | 打开 App 首页停留几秒抓登录凭证；设备令牌进「签到领云朵」页领一次云朵补齐 |
+| <img src="icon/bilibili.png" width="28"> B站 | 打开哔哩哔哩 App 浏览或刷新任意页面 |
+| <img src="icon/aliyunpan.png" width="28"> 阿里云盘 | 打开 App 等它自动刷新登录态时抓（长时间没打开更容易触发；没发通知就是本次没刷新，过会儿再打开试） |
+| <img src="icon/doubao.png" width="28"> 豆包 | Safari 打开 www.doubao.com 登录后进对话页（不要开豆包 App） |
+| <img src="icon/bodian.png" width="28"> 波点音乐 | 进赚钱页 |
+| <img src="icon/kugou.png" width="28"> 酷狗概念版 | 进任务中心 |
+| <img src="icon/wedome.png" width="28"> 味多美 | 微信小程序进「我的/会员」页（抓的是长期有效的会员标识，抓一次粘贴即可，不用反复续） |
 
 每个服务一个开关，在插件/模块详情参数里关（Quantumult X 无参数：只订 `quantumultx/<服务>.snippet` 独立条，资源开关就是服务开关，见 GUIDE.md）。没有总开关，整插件停用在 App 里关插件/模块本身。
 

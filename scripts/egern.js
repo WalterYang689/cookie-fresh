@@ -49,7 +49,7 @@ export default async function (ectx) {
     globalThis.$httpClient = { get: httpCall("get"), post: httpCall("post") };
     globalThis.$done = () => doneResolve();
 /*
-CookieFresh 更新凭证（公开版）V1.1.0
+CookieFresh 更新凭证（公开版）V1.1.1
 作者：@WalterYang
 更新时间：2026-12-31
 更新内容：只留每服务一个开关；QX 拆每服务独立资源可单独启停

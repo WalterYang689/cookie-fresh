@@ -1,8 +1,8 @@
 /*
-CookieFresh 更新凭证（公开版）V1.1.0
+CookieFresh 更新凭证（公开版）V1.1.1
 作者：@WalterYang
 更新时间：2026-12-31
-更新内容：只留每服务一个开关；QX 拆每服务独立资源可单独启停
+更新内容：修正各服务抓取说明（吉利不必进签到页、锅圈签到页/任务中心、阿里云盘等登录态刷新等）
 
 抓到登录凭证后发通知，点击通知复制，再粘贴到薅不停对应脚本详情里续期。
 不直连任何面板，凭证只在本机通知、剪贴板和本地存储里，不外发。
@@ -832,7 +832,7 @@ const SERVICES = [
         ...jsonAccounts(["userId"], ["token", "userId"]),
         extract(c) {
             const token = c.headers.token || "";
-            if (!token) throw new Error("没拿到凭证，确认 MITM 已开启并重进签到页");
+            if (!token) throw new Error("没拿到凭证，确认 MITM 已开启并刷新页面再试");
             const entry = {
                 token,
                 deviceSN: c.headers.devicesn || "",

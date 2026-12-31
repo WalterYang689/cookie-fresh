@@ -1,16 +1,16 @@
 /*
-CookieFresh 更新凭证（公开版）V1.2.0
+CookieFresh 更新凭证（公开版）V1.3.0
 作者：@WalterYang
 更新时间：2026-12-31
-更新内容：新增薅不停专属链接参数 haobuting_link，填了点击通知打开薅不停对应脚本页粘贴续期
+更新内容：新增莱充/名创/T3/飞鹤/晓晓/西亚/歪麦/途虎/海底捞/哈啰/欧普/龙湖/拼多多/朴朴抓取，YYB 故障时自己抓了粘贴续期
 
 抓到登录凭证后发通知，点击通知复制，再粘贴到薅不停对应脚本详情里续期。
 插件参数 haobuting_link 填自己的薅不停专属链接（https://…/?r=令牌）后，点击通知还会打开薅不停对应脚本页；不填行为不变。
 不直连任何面板，凭证只在本机通知、剪贴板和本地存储里，不外发。
 支持 Loon / Surge / Quantumult X / Shadowrocket / Stash / Egern，同一套抓取逻辑。
-服务：京东、吉利汽车、夸克网盘、锅圈食汇、灰太狼、WeTalk、移动云盘、B站、阿里云盘、豆包、波点音乐、酷狗概念版、味多美。
+服务：京东、吉利汽车、夸克网盘、锅圈食汇、灰太狼、莱充、名创优品、T3打车、WeTalk、飞鹤星妈会、晓晓优选、西亚和美、歪麦、移动云盘、B站、途虎养车、海底捞、阿里云盘、哈啰出行、豆包、欧普照明、波点音乐、酷狗概念版、龙湖天街、拼多多、味多美、朴朴超市（27 个）。
 参考：移动云盘抓取点 @TomCatXue MyCookieCenter；阿里云盘 @zqzess rule_for_quantumultX；
-波点/酷狗 @yang7758258 ohhh_QL-Script；京东字段清单 @zhurui360-dot jd-ck-module（README 层面）。
+波点/酷狗/哈啰/欧普 @yang7758258 ohhh_QL-Script；途虎/海底捞 @MaYIHEI paperclip；京东字段清单 @zhurui360-dot jd-ck-module（README 层面）。
 */
 
 const $ = new Env("CookieFresh");
@@ -391,7 +391,7 @@ function annotateIdentity(service, entry) {
         const hit = list.find((e) => e && typeof e === "object" && e.token === entry.token);
         if (hit) {
             entry.identity = hit.identity || hit.mobile || hit.memberId || "";
-            for (const f of ["mobile", "memberId", "openId", "unionId", "yyb_ref"]) if (!entry[f] && hit[f]) entry[f] = hit[f];
+            for (const f of ["mobile", "memberId", "openId", "unionId"]) if (!entry[f] && hit[f]) entry[f] = hit[f];
         }
     }
     return entry;
@@ -671,14 +671,13 @@ function xmhCleanHeaders(headers) {
     }
     return out;
 }
-//飞鹤条目白名单：身份 + 清洗后 headers + yyb_ref 种子（绝不能洗掉）；
+//飞鹤条目白名单：身份 + 清洗后 headers；
 //points/gradeName/updatedAt 本就是 volatile 不进复制数据，这里一并挡住合并带回
 function xmhCleanEntry(entry) {
     const e = entry || {};
     const out = {};
     for (const k of ["memberId", "mobile", "userName"]) if (e[k]) out[k] = e[k];
     out.headers = xmhCleanHeaders(e.headers);
-    if (e.yyb_ref) out.yyb_ref = e.yyb_ref;
     return out;
 }
 
@@ -1047,12 +1046,12 @@ const SERVICES = [
                         deviceToken: String(e.deviceToken || e.device_token || "").trim(),
                         ua: String(e.ua || e.userAgent || e.user_agent || "").trim()
                     };
-                    for (const f of ["yyb_ref", "userDomainId", "alias"]) {
+                    for (const f of ["userDomainId", "alias"]) {
                         if (e[f] !== undefined && e[f] !== "") entry[f] = String(e[f]).trim();
                     }
                     return entry;
                 });
-                const ok = entries.every((e) => e && /^1\d{10}$/.test(e.phone) && (e.authorization || e.yyb_ref));
+                const ok = entries.every((e) => e && /^1\d{10}$/.test(e.phone) && e.authorization);
                 return ok ? entries : null;
             }
             return splitPasteSegments(value, /[&\r\n]+/).map((part) => {
@@ -1063,7 +1062,7 @@ const SERVICES = [
         },
         serializePaste(entries) {
             //带种子字段的条目用 JSON 集合保全；纯抓取凭证保持旧 @ 分隔格式
-            const seeded = entries.some((e) => e.yyb_ref || e.userDomainId || e.alias);
+            const seeded = entries.some((e) => e.userDomainId || e.alias);
             if (!seeded) return entries.map((e) => `${e.phone}@${e.authorization}@${e.deviceToken || ""}@${e.ua || ""}`).join("&");
             return JSON.stringify(entries.map((e) => {
                 const entry = {
@@ -1072,7 +1071,7 @@ const SERVICES = [
                     deviceToken: e.deviceToken || "",
                     ua: e.ua || ""
                 };
-                for (const f of ["yyb_ref", "userDomainId", "alias"]) {
+                for (const f of ["userDomainId", "alias"]) {
                     if (e[f]) entry[f] = e[f];
                 }
                 return entry;
@@ -1342,6 +1341,672 @@ const SERVICES = [
                 remark: String(old.remark || "").trim()
             };
             return { entry, label: entry.memberName || entry.remark || "未识别账号" };
+        }
+    },
+
+    {
+        id: "lc", name: "莱充", envName: "lc_data", storeKey: "lc_data", group: "莱充",
+        switchName: "lc_enable", phase: "request",
+        match: /^https:\/\/saas\.laichon\.com\/api\/app\//i,
+        ...jsonAccounts(["openid"], ["authorization", "openid"]),
+        credentialOf: (e) => String((e && e.authorization) || ""),
+        extract(c) {
+            const authorization = c.headers.authorization || "";
+            if (!/^bearer\s+\S+/i.test(authorization)) {
+                throw new Error("这次请求里没带凭证，进入积分任务页再试一次");
+            }
+            const openid = c.headers.openid || "";
+            const old = c.oldList.find((e) => openid && e.openid === openid) || {};
+            const entry = {
+                authorization,
+                openid,
+                serviceCode: c.headers["service-code"] || old.serviceCode || "WYC-MI-WEIXIN",
+                ua: c.headers["user-agent"] || old.ua || "Mozilla/5.0 (iPhone; CPU iPhone OS 27_2_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 MicroMessenger/8.0.81(0x1800512c) NetType/WIFI Language/zh_CN",
+                updatedAt: Date.now()
+            };
+            //YYB 种子保全：抓取不冲掉自动登录的身份种子
+            for (const k of ["mobile", "userId"]) if (old[k]) entry[k] = old[k];
+            return {
+                entry,
+                label: entry.mobile ? maskPhone(entry.mobile) : (openid ? "未识别账号" : "未识别账号"),
+                hint: openid ? "" : "这次没识别出是哪个账号，凭证先存在无身份槽位；刚切换账号的话可能会覆盖槽位里的上一个"
+            };
+        }
+    },
+    {
+        id: "miniso", name: "名创优品", envName: "miniso_data", storeKey: "miniso_data", group: "名创优品",
+        switchName: "miniso_enable", phase: "request",
+        match: /^https:\/\/member-center\.miniso\.com\/userinfo\/userinfo\/GetUserInfoV3/i,
+        ...jsonAccounts(["openid"], ["openid", "skey"]),
+        credentialOf: (e) => String((e && e.skey) || ""),
+        extract(c) {
+            const openid = c.headers["content-openid"] || "";
+            const skey = c.headers["content-skey"] || "";
+            if (!openid || !skey) throw new Error("没拿到凭证，确认 MITM 已开启并重进会员页");
+            const old = c.oldList.find((e) => e.openid === openid) || {};
+            const entry = {
+                openid,
+                unionid: c.headers["content-unionid"] || "",
+                uid: c.headers["content-uid"] || "",
+                skey,
+                weappcode: c.headers["content-weappcode"] || "52",
+                appcode: c.headers["content-appcode"] || "51",
+                ua: c.headers["user-agent"] || "",
+                miVersion: c.headers["x-mi-version"] || "",
+                referer: c.headers.referer || ""
+            };
+            const phone = (parseJson(base64DecodeUtf8(skey.split(".")[1] || "")) || {}).PHONE || "";
+            return { entry, label: phone ? maskPhone(phone) : "未识别账号" };
+        }
+    },
+    {
+        id: "t3", name: "T3打车", envName: "t3_data", storeKey: "t3_data", group: "T3打车",
+        switchName: "t3_enable", phase: "both",
+        match: /^https:\/\/passenger\.t3go\.cn\//i,
+        ...jsonAccounts(["uuid", "mobile"], ["token", "refreshToken", "uuid"]),
+        extract(c) {
+            const validToken = (t) => {
+                const s = String(t || "").trim();
+                return s.length >= 8 && s.length <= 500 && /^[A-Za-z0-9._~+/=%:-]+$/.test(s) ? s : "";
+            };
+            //先定位这次凭证属于哪个已有账号：登录响应按 uuid/手机号，普通请求按凭证本身
+            let entry = {};
+            let dropNoIdentity = false;
+            if (c.phase === "response") {
+                if (!/(wpn\/checkLogin|login\/loginThirdMini)/.test(c.url)) return null;
+                const j = parseJson(c.resBody || "");
+                if (!j || j.success !== true) return null;
+                const d = j.data || {};
+                const uuid = d.uuid || "";
+                const mobile = d.mobile || "";
+                const token = validToken(d.token || d.accessToken || (d.data && d.data.token) || "");
+                const old = c.oldList.find((e) => (uuid && e.uuid === uuid) || (mobile && e.mobile === mobile) || (token && e.token === token)) || {};
+                entry = { ...old };
+                const rt = d.refreshToken || d.refresh_token || (d.data && d.data.refreshToken) || "";
+                if (rt) entry.refreshToken = rt;
+                if (uuid) entry.uuid = uuid;
+                if (mobile) entry.mobile = mobile;
+                if (token && entry.token !== token) { entry.token = token; entry.updatedAt = Date.now(); }
+                //身份确认后吸收之前普通请求攒下的无身份槽位，避免同一账号两份
+                dropNoIdentity = !!(uuid || mobile);
+            } else {
+                let token = validToken(c.headers.token || "");
+                if (!token) {
+                    const m = c.url.match(/[?&](?:miniToken|token)=([^&#]+)/);
+                    if (m) token = validToken(safeDecode(m[1]));
+                }
+                const old = (token && c.oldList.find((e) => e.token === token))
+                    || c.oldList.find((e) => !this.identityOf(e))
+                    || {};
+                entry = { ...old };
+                if (token && entry.token !== token) { entry.token = token; entry.updatedAt = Date.now(); }
+                const gray = String(c.headers.grayversion || "").trim();
+                if (gray) entry.grayVersion = gray;
+                const loc = scanT3Location(c.reqBody);
+                if (loc.cityCode) entry.cityCode = loc.cityCode;
+                if (loc.lat !== undefined) entry.lat = loc.lat;
+                if (loc.lng !== undefined) entry.lng = loc.lng;
+            }
+            if (!/^\d{6}$/.test(String(entry.cityCode || ""))) entry.cityCode = "110101";
+            if (!isFinite(Number(entry.lat)) || Number(entry.lat) <= 3 || Number(entry.lat) >= 54) entry.lat = 39.9042;
+            if (!isFinite(Number(entry.lng)) || Number(entry.lng) <= 73 || Number(entry.lng) >= 136) entry.lng = 116.4074;
+            if (!entry.grayVersion) entry.grayVersion = "P_i_2.0.4";
+            if (!entry.token && !entry.refreshToken) return null;
+            const label = entry.mobile ? maskPhone(entry.mobile) : (entry.uuid ? "未识别账号" : "未识别账号");
+            return {
+                entry, label, dropNoIdentity,
+                hint: this.identityOf(entry) ? "" : "还没识别出是哪个账号，凭证先存在无身份槽位，进一次登录/省钱中心页面会自动认领"
+            };
+        }
+    },
+    {
+        id: "xmh", name: "飞鹤星妈会", envName: "xmh_data", storeKey: "xmh_data", group: "飞鹤星妈会",
+        switchName: "xmh_enable", phase: "response",
+        match: /^https:\/\/momclub\.feihe\.com\/capis\/c\/user\/memberInfo/i,
+        ...jsonAccounts(["memberId", "mobile"], ["memberId", "mobile", "headers"]),
+        parsePaste(value) {
+            const entries = parseJsonAccounts(value, this.isEntry);
+            return entries === null ? null : entries.map((e) => xmhCleanEntry(e));
+        },
+        serializePaste: (entries) => JSON.stringify(entries.map((e) => xmhCleanEntry(e))),
+        extract(c) {
+            const headers = xmhCleanHeaders(c.headers);
+            const d = (parseJson(c.resBody) || {}).data || {};
+            const memberId = String(d.memberId || "").trim();
+            const mobile = String(d.mobile || "").trim();
+            if (!memberId && !mobile) throw new Error("没解析到账号信息，请进入星妈会小程序首页后再试");
+            const entry = {
+                memberId,
+                mobile,
+                userName: cleanName(d.nickname),
+                headers,
+                points: d.points,
+                gradeName: d.gradeName || "",
+                updatedAt: Date.now()
+            };
+            const old = c.oldList.find((e) => (memberId && e.memberId === memberId) || (mobile && e.mobile === mobile)) || {};
+            return { entry, label: entry.userName || maskPhone(mobile) || "未识别账号" };
+        }
+    },
+    {
+        id: "xxyx", name: "晓晓优选", envName: "xxyx_data", storeKey: "xxyx_data", group: "晓晓优选",
+        switchName: "xxyx_enable", phase: "response",
+        match: /^https:\/\/xxyx-client-api\.xiaoxiaoyouxuan\.com\/my/,
+        ...jsonAccounts(["userId", "mobile"], ["token", "userId"]),
+        extract(c) {
+            const body = parseJson(c.resBody) || {};
+            if (!body.data || !body.data.mobile) throw new Error("不在「我的」页面，这次没拿到凭证");
+            if (!c.headers["xx-token"]) throw new Error("没拿到凭证，确认 MITM 已开启");
+            const entry = {
+                userId: body.data.identityId || "",
+                token: c.headers["xx-token"],
+                mobile: body.data.mobile || "",
+                userName: "",
+                ua: c.headers["user-agent"] || "",
+                version: c.headers["xx-version"] || "",
+                platform: c.headers["xx-platform"] || "",
+                manufacture: c.headers["xx-device-manufacture"] || ""
+            };
+            //YYB 种子保全：抓取不冲掉自动登录的身份种子
+            const old = c.oldList.find((e) => e.mobile === entry.mobile) || {};
+            return { entry, label: maskPhone(entry.mobile) || "未识别账号" };
+        }
+    },
+    {
+        id: "xyhm", name: "西亚和美", envName: "xyhm_data", storeKey: "xyhm_data", group: "西亚和美",
+        switchName: "xyhm_enable", phase: "response",
+        match: /^https:\/\/vip\.bcjxh\.com\/api\/member\/card/,
+        ...jsonAccounts(["mobile"], ["mobile", "sessionId"]),
+        credentialOf: (e) => String((e && e.sessionId) || ""),
+        extract(c) {
+            const q = parseQueryDecoded(c.url.split("?")[1] || "");
+            if (!q.session_id || !q.mobile) {
+                throw new Error("没拿到完整凭证，请进入「我的/会员中心」页面后再试");
+            }
+            const member = (parseJson(c.resBody) || {}).data || {};
+            const entry = {
+                mobile: q.mobile,
+                sessionId: q.session_id,
+                sid: q.sid || "200000",
+                appId: q.appId || "wx8a6138b04444d8fc",
+                storeId: q.store_id || "",
+                merchantId: q.merchant_id || "",
+                platform: q.platform || "2",
+                ua: c.headers["user-agent"] || "Mozilla/5.0 (iPhone; CPU iPhone OS 27_2_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 MicroMessenger/8.0.81(0x1800512c) NetType/WIFI Language/zh_CN",
+                referer: c.headers.referer || "https://servicewechat.com/wx8a6138b04444d8fc/329/page-frame.html",
+                merchantName: member.merchant_name || "",
+                points: member.points,
+                cash: member.cash,
+                updatedAt: Date.now()
+            };
+            //YYB 种子保全：抓取不冲掉自动登录的身份种子
+            const old = c.oldList.find((e) => e.mobile === entry.mobile) || {};
+            for (const k of ["memberId"]) if (old[k]) entry[k] = old[k];
+            return { entry, label: maskPhone(entry.mobile) };
+        }
+    },
+    {
+        id: "wmbwc", name: "歪麦", envName: "wmbwc_data", storeKey: "wmbwc_data", group: "歪麦",
+        switchName: "wmbwc_enable", phase: "response",
+        match: /^https:\/\/wmapp-api\.waimaimingtang\.com\/api\/api\/v2\/user\/api_user_info_one/,
+        ...jsonAccounts(["openid", "userId", "mobile"], ["token", "openid", "userId"]),
+        extract(c) {
+            const token = c.headers.token || "";
+            if (!token) throw new Error("请求里没带凭证，确认已登录且 MITM 生效");
+            const reqBody = bodyObj(c.reqBody);
+            const params = wmH5Decrypt(reqBody.json || "") || {};
+            const resBody = bodyObj(c.resBody);
+            const info = wmH5Decrypt(resBody.data || "") || {};
+            const innerUid = `${info.uid || ""}`;
+            const phone = `${info.phoneNumber || info.meituanAccount || ""}`;
+            const openid = `${info.openid || ""}`;
+            const uid = `${params.userId || ""}`;
+            if (!openid && !uid && !phone) throw new Error("响应里没解析到账号标识，请重进「我的」页面");
+            const old = c.oldList.find((e) =>
+                (openid && `${e.openid || ""}` === openid)
+                || (uid && `${e.userId || ""}` === uid)
+                || (phone && `${e.mobile || ""}` === phone)
+                || e.token === token) || null;
+            const entry = old ? { ...old } : {};
+            entry.token = token;
+            if (openid) entry.openid = openid;
+            if (innerUid) entry.innerUid = innerUid;
+            if (phone) entry.mobile = phone;
+            entry.city = params.city || (old && old.city) || "信阳市";
+            if (params.userId) entry.userId = `${params.userId}`;
+            if (c.headers["city-code"]) entry.cityCode = `${c.headers["city-code"]}`;
+            entry.deviceId = c.headers["x-ios-device-id"] || c.headers["x-device-id"] || (old && old.deviceId) || wmUuid();
+            entry.ua = c.headers["user-agent"] || c.headers["x-user-agent"] || (old && old.ua) || "";
+            entry.appversion = c.headers.appversion || (old && old.appversion) || "";
+            entry.appchannel = c.headers.appchannel || (old && old.appchannel) || "";
+            entry.system = c.headers.system || (old && old.system) || "";
+            entry.deviceType = c.headers["x-device-type"] || c.headers.system || (old && old.deviceType) || "";
+            entry.apiversion = c.headers.apiversion || (old && old.apiversion) || "";
+            if (info.nickName) entry.userName = `${info.nickName}`.trim();
+            if (info.vipEndDate) entry.vipEnd = `${info.vipEndDate}`;
+            if (info.vipType) entry.vipType = `${info.vipType}`;
+            if (info.level !== undefined && info.level !== null) entry.level = `${info.level}`;
+            //账号设置模板：抓取时自动补齐空键，同步到薅不停后直接改值即可；空值运行时沿用全局，已填的值保留
+            entry.params = {
+                withdraw_enable: "", withdraw_min: "", withdraw_way: "",
+                pay_pwd: "", grain_enable: "", grain_min: "",
+                ...(entry.params && typeof entry.params === "object" && !Array.isArray(entry.params) ? entry.params : {})
+            };
+            return { entry, label: phone ? maskPhone(phone) : "未识别账号" };
+        }
+    },
+    {
+        //抓取点参考 @MaYIHEI paperclip 的 tuhu.js；小程序现走 cl/mkt/shop 网关，凭证在 Authorization 头，
+        //种子对象（YYB 双逻辑，）；身份认 mobile/userId，blackbox 头顺带同步
+        id: "tuhu", name: "途虎养车", envName: "TUHU_TOKEN", storeKey: "tuhu_token", group: "途虎养车",
+        switchName: "tuhu_enable", phase: "request",
+        match: /^https:\/\/((cl|mkt|shop)-gateway\.tuhu\.cn\/|api\.tuhu\.cn\/User\/(GetMemberSignInInfoAsync|GetRightsList|GetUserCurrentAndNextGradeInfo))/i,
+        isEntry: (o) => !!(o && o.token),
+        identityOf: (e) => String((e && (e.mobile || e.identity || e.userId)) || ""),
+        credentialOf: (e) => String((e && e.token) || ""),
+        normalizeLocal(old) {
+            //旧本机格式是凭证字符串数组；种子对象原样保留
+            return normalizeAccounts(old, this.isEntry).map((e) =>
+                typeof e === "string" ? annotateIdentity(this, { token: e }) : annotateIdentity(this, e));
+        },
+        parsePaste(value) {
+            const text = String(value || "").trim();
+            if (!text) return [];
+            const parsed = parseJson(text);
+            if (!Array.isArray(parsed)) return null;
+            const entries = [];
+            for (const item of parsed) {
+                if (typeof item === "string") {
+                    if (item) entries.push(annotateIdentity(this, { token: item }));
+                    continue;
+                }
+                if (!item || typeof item !== "object") return null;
+                const entry = { token: String(item.token || "").trim() };
+                for (const f of ["mobile", "userId", "identity"]) {
+                    if (item[f] !== undefined && item[f] !== "") entry[f] = String(item[f]).trim();
+                }
+                entries.push(annotateIdentity(this, entry));
+            }
+            return entries;
+        },
+        serializePaste(entries) {
+            //带身份的条目用对象保全（mobile/userId 一并带上）；纯抓取保持旧字符串数组格式
+            return JSON.stringify(entries.map((e) => {
+                if (!e.mobile && !e.userId && !e.identity) return e.token;
+                const entry = { token: e.token || "" };
+                if (e.mobile) entry.mobile = e.mobile;
+                if (e.userId) entry.userId = e.userId;
+                if (e.identity) entry.identity = e.identity;
+                return entry;
+            }));
+        },
+        async extract(c) {
+            const token = String(c.headers.authorization || "").trim();
+            //网关上匿名请求也多：只认长凭证形态（可带 Bearer 前缀），短值/带空格的一律静默跳过防误抓
+            if (!/^(Bearer\s+)?[A-Za-z0-9._~+\/-]{32,}={0,2}$/.test(token)) return null;
+            const blackbox = String(c.headers.blackbox || "").trim();
+            const extraExtras = /^[A-Za-z0-9._-]{10,128}$/.test(blackbox)
+                ? [{ envName: "TUHU_BLACKBOX", group: "途虎养车", value: blackbox, storeKey: "tuhu_blackbox" }]
+                : [];
+            //同凭证已识别过身份就不用再查；新凭证本地认不出手机号时进无身份槽位，粘贴时靠薅不停种子合并认账号
+            const known = c.oldList.find((e) => e.token === token && this.identityOf(e))
+                || annotateIdentity(this, { token });
+            let mobile = known.mobile || (known.identity && /^1\d{10}$/.test(known.identity) ? known.identity : "");
+                        const entry = { token, mobile, identity: mobile };
+            return {
+                entry, extraExtras,
+                label: mobile ? maskPhone(mobile) : "未识别账号",
+                hint: mobile ? "" : "这次没识别出是哪个账号，凭证先存在无身份槽位；刚切换账号的话可能会覆盖槽位里的上一个"
+            };
+        }
+    },
+    {
+        //抓取点参考 @MaYIHEI paperclip 的 haidilao.js；薅不停 hdl_data JSON 种子条目带
+        //不消费 code，失效凭种子现取 token），抓取保全种子不冲掉，兼容裸 token @ 分隔
+        id: "haidilao", name: "海底捞", envName: "hdl_data", storeKey: "hdl_ck_data", group: "海底捞",
+        switchName: "haidilao_enable", phase: "both",
+        match: /^https:\/\/superapp-public\.kiwa-tech\.com\/(activity\/wxapp\/signin\/(query|querySite|querySwitch|queryFragment|signin)|api\/gateway\/login\/center\/login\/wechatLogin)/i,
+        isEntry: (o) => !!(o && (o.token || o.openId)),
+        identityOf: (e) => String((e && (e.mobile || e.memberId || e.identity || e.openId)) || ""),
+        credentialOf: (e) => String((e && e.token) || ""),
+        normalizeLocal(old) {
+            //旧本机格式 {tokens:[凭证串]}
+            const tokens = old && Array.isArray(old.tokens) ? old.tokens : null;
+            const list = tokens ? tokens.map((token) => ({ token })) : normalizeAccounts(old, this.isEntry);
+            return list.map((e) => annotateIdentity(this, typeof e === "string" ? { token: e } : e));
+        },
+        parsePaste(value) {
+            const text = String(value || "").trim();
+            if (!text) return [];
+            const parsed = parseJson(text);
+            if (Array.isArray(parsed)) {
+                return parsed.map((e) => annotateIdentity(this,
+                    typeof e === "string" ? { token: e } : (e && typeof e === "object" ? e : { token: "" })))
+                    .filter((e) => this.isEntry(e));
+            }
+            return splitPasteSegments(value, "@").map((token) => annotateIdentity(this, { token }));
+        },
+        serializePaste(entries) {
+            const seeded = entries.some((e) => e.openId || e.unionId || e.mobile || e.memberId);
+            if (!seeded) return entries.map((e) => e.token).join("@");
+            return JSON.stringify(entries.map((e) => {
+                const out = { token: e.token || "" };
+                for (const f of ["mobile", "memberId", "openId", "unionId"]) if (e[f]) out[f] = e[f];
+                return out;
+            }));
+        },
+        async extract(c) {
+            //登录响应：请求体带 openId/uid 种子，响应带 token/mobile/memberId，一次抓齐
+            if (/wechatLogin/i.test(c.url)) {
+                if (c.phase !== "response") return null;
+                const req = parseJson(c.reqBody || "") || {};
+                const res = parseJson(c.resBody || "") || {};
+                const data = res.data || {};
+                const openId = String(req.openId || "").trim();
+                const unionId = String(req.uid || "").trim();
+                const token = String(data.token || "").trim();
+                if (!openId || !unionId || !token) return null;
+                const mobile = /^1\d{10}$/.test(data.mobile || "") ? data.mobile : "";
+                const memberId = String(data.id || "").trim();
+                const old = c.oldList.find((e) => (mobile && e.mobile === mobile) || (memberId && e.memberId === memberId) || e.openId === openId) || {};
+                const entry = { token, mobile, memberId, openId, unionId, identity: mobile || memberId };
+                return { entry, label: mobile ? maskPhone(mobile) : "未识别账号" };
+            }
+            if (c.phase !== "request") return null;
+            const token = String(c.headers["_haidilao_app_token"] || "").trim();
+            if (!token) return null;
+            const known = c.oldList.find((e) => e.token === token && this.identityOf(e))
+                || annotateIdentity(this, { token });
+            let identity = this.identityOf(known);
+            let mobile = known.mobile || "";
+            let memberId = known.memberId || "";
+            const entry = { token, identity, mobile, memberId };
+            return {
+                entry,
+                label: mobile ? maskPhone(mobile) : (identity ? "未识别账号" : "未识别账号"),
+                hint: identity ? "" : "这次没识别出是哪个账号，凭证先存在无身份槽位；刚切换账号的话可能会覆盖槽位里的上一个"
+            };
+        }
+    },
+    {
+        //抓取点参考 @yang7758258 ohhh_QL-Script 的 hellobike_welfare.js：小程序请求头带 32 位十六进制凭证，
+        //报文里也有同名字段，无服务端签名。薅不停 HELLOBIKE_ACCOUNT 多账号 &/换行分隔，或 JSON 集合
+        //身份认 mobile/userNewId 优先，凭证轮换不拆成两个账号；识别不到才退凭证本身去重
+        id: "hellobike", name: "哈啰出行", envName: "HELLOBIKE_ACCOUNT", storeKey: "hellobike_data", group: "哈啰出行",
+        switchName: "hellobike_enable", phase: "request",
+        match: /^https:\/\/api\.hellobike\.com\//i,
+        isEntry: (o) => !!(o && o.token),
+        identityOf: (e) => String((e && (e.mobile || e.userNewId || e.token)) || ""),
+        credentialOf: (e) => String((e && e.token) || ""),
+        parsePaste(value) {
+            const text = String(value || "").trim();
+            if (!text) return [];
+            if (text.startsWith("[") || text.startsWith("{")) {
+                const parsed = parseJson(text);
+                if (parsed === null) return null;
+                const list = normalizeAccounts(parsed, this.isEntry);
+                const entries = list.map((e) => {
+                    if (typeof e === "string") return { token: e.trim() };
+                    const entry = { token: String(e.token || "").trim() };
+                    for (const f of ["mobile", "userNewId", "alias", "cityCode", "adCode", "userGuid"]) {
+                        if (e[f] !== undefined && e[f] !== "") entry[f] = String(e[f]).trim();
+                    }
+                    if (e.ticketExpire) entry.ticketExpire = e.ticketExpire;
+                    return entry;
+                });
+                //有凭证必须是抓取形态，否则值形态不对，跳过不抓
+                const ok = entries.every((e) => /^[0-9a-fA-F]{32}$/.test(e.token) || (false));
+                return ok ? entries : null;
+            }
+            const entries = splitPasteSegments(text, /[&\r\n]+/).map((token) => ({ token }));
+            //段不是凭证形态说明值形态不对，跳过不抓
+            return entries.every((e) => /^[0-9a-fA-F]{32}$/.test(e.token)) ? entries : null;
+        },
+        serializePaste(entries) {
+            //带种子/身份字段的条目用 JSON 集合保全；纯凭证保持旧 & 分隔格式
+            const seeded = entries.some((e) => e.mobile || e.userNewId || e.alias
+                || e.cityCode || e.adCode || e.userGuid || e.ticketExpire);
+            if (!seeded) return entries.map((e) => e.token).join("&");
+            return JSON.stringify(entries.map((e) => {
+                const entry = { token: e.token || "" };
+                for (const f of ["mobile", "userNewId", "alias", "cityCode", "adCode", "userGuid"]) {
+                    if (e[f]) entry[f] = e[f];
+                }
+                if (e.ticketExpire) entry.ticketExpire = e.ticketExpire;
+                return entry;
+            }));
+        },
+        async extract(c) {
+            let token = String(c.headers.token || "").trim();
+            if (!/^[0-9a-fA-F]{32}$/.test(token)) {
+                const body = asObject(decodeBody(c.reqBody));
+                token = String(body.token || parseQueryDecoded(String(c.reqBody || "")).token || "").trim();
+            }
+            //匿名/未登录请求没有凭证或形态不对，静默跳过防误抓
+            if (!/^[0-9a-fA-F]{32}$/.test(token)) return null;
+            //同凭证已识别过身份就带上；新凭证本地认不出时按凭证本身存，粘贴时靠薅不停种子合并
+            const known = c.oldList.find((e) => e.token === token && (e.mobile || e.userNewId)) || {};
+            let mobile = known.mobile || "";
+            let userNewId = known.userNewId || "";
+            const entry = { token };
+            if (mobile) entry.mobile = mobile;
+            if (userNewId) entry.userNewId = userNewId;
+            return {
+                entry,
+                label: mobile ? maskPhone(mobile) : "未识别账号",
+                hint: mobile ? "" : "这次没识别出是哪个账号，凭证先按凭证本身存；刚切换账号的话可能会和已有账号并存"
+            };
+        }
+    },
+    {
+        //欧普照明微信小程序请求头带 Access-Token（JWT，30天），薅不停 OPPLE_TOKEN JSON 种子带
+        //身份认 JWT 里的 memberId/mobile（稳定），token 轮换不拆账号。抓取点参考 @yang7758258 opple_daily.py
+        id: "opple", name: "欧普照明", envName: "OPPLE_TOKEN", storeKey: "opple_data", group: "欧普照明",
+        switchName: "opple_enable", phase: "request",
+        match: /^https:\/\/kfscrm\.opple\.com\/opple\/scrm\//i,
+        isEntry: (o) => !!(o && o.token),
+        //身份键统一手机号：旧格式条目从凭证里解手机号，与新格式种子同键，轮换不拆账号
+        identityOf: (e) => String((e && (e.mobile || oppleJwtPayload(e.token).mobile || e.memberId || e.identity)) || ""),
+        credentialOf: (e) => String((e && e.token) || ""),
+        parsePaste(value) {
+            const text = String(value || "").trim();
+            if (!text) return [];
+            const parsed = parseJson(text);
+            if (Array.isArray(parsed)) {
+                return parsed.map((e) => typeof e === "string" ? { token: e, identity: oppleIdentity(e) } : e)
+                    .filter((e) => e && this.isEntry(e))
+                    .map((e) => ({ ...e, identity: e.identity || oppleIdentity(e.token || "") }));
+            }
+            const entries = [];
+            for (const seg of splitPasteSegments(value, /[&\r\n]+/)) {
+                const token = seg.split("#")[0].trim().replace(/^bearer\s+/i, "");
+                if (!/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(token)) return null;
+                entries.push({ token, identity: oppleIdentity(token) });
+            }
+            return entries;
+        },
+        serializePaste(entries) {
+            const seeded = entries.some((e) => e.mobile || e.memberId);
+            if (!seeded) return entries.map((e) => e.token).join("\n");
+            return JSON.stringify(entries.map((e) => {
+                const out = { token: e.token || "" };
+                for (const f of ["mobile", "memberId"]) if (e[f]) out[f] = e[f];
+                return out;
+            }));
+        },
+        extract(c) {
+            const token = String(c.headers["access-token"] || "").trim().replace(/^bearer\s+/i, "");
+            if (!/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(token)) return null;
+            const payload = oppleJwtPayload(token);
+            const identity = oppleIdentity(token);
+            const old = c.oldList.find((e) => this.identityOf(e) === identity && identity) || {};
+            const entry = { token, identity, mobile: payload.mobile || "", memberId: payload.memberId ? String(payload.memberId) : "" };
+            return {
+                entry,
+                label: payload.mobile ? maskPhone(payload.mobile) : (identity ? "未识别账号" : "未识别账号"),
+                hint: identity ? "" : "这次没识别出是哪个账号，凭证先存在无身份槽位；刚切换账号的话可能会覆盖槽位里的上一个"
+            };
+        }
+    },
+    {
+        //龙湖天街：32 位 token（30 天滑动续期，脚本自动续期+签发顶象指纹+双入口签到），
+        //打开龙湖天街小程序会员页，任意 gw2c 请求头 X-LF-UserToken/lmToken/token 即抓，不用找签到入口。
+        //2026-12-28 抓包 158 实证两步 code 登录；抓取保全种子字段不冲掉，
+        //tokenless 纯种子放行；账号 2 未实证，固定主账号单槽、重抓覆盖）。
+        //抓取方案参考 @yang7758258 ohhh_QL-Script longhu_signin.js（token 续期/指纹签发）
+        id: "lhtj", name: "龙湖天街", envName: "LHTJ_DATA", storeKey: "lhtj_data", group: "龙湖天街",
+        switchName: "lhtj_enable", phase: "request",
+        match: /^https:\/\/gw2c-hw-open\.longfor\.com\//i,
+        isEntry: (o) => !!(o && (/^[0-9a-f]{32}$/i.test(String(o.token || "")) )),
+        identityOf: () => "lhtj-main",
+        credentialOf: (e) => String((e && e.token) || ""),
+        pasteEntries: (list) => list.slice(0, 1),
+        parsePaste(value) {
+            const text = String(value || "").trim();
+            if (!text) return [];
+            if (/^[0-9a-f]{32}$/i.test(text)) return [{ token: text }];
+            const parsed = parseJson(text);
+            const obj = Array.isArray(parsed) ? parsed[0] : parsed;
+            if (!obj || typeof obj !== "object") return null;
+            const entry = {
+                token: String(obj.token || obj.usertoken || obj["x-lf-usertoken"] || ""),
+                mobile: String(obj.mobile || ""),
+                lmid: String(obj.lmid || "")
+            };
+            if (entry.token && !/^[0-9a-f]{32}$/i.test(entry.token)) entry.token = "";
+            for (const f of ["mobile", "lmid"]) if (!entry[f]) delete entry[f];
+            return [entry];
+        },
+        serializePaste(entries) {
+            const e = entries[0] || {};
+            const out = { token: e.token || "" };
+            for (const f of ["mobile", "lmid"]) if (e[f]) out[f] = e[f];
+            return JSON.stringify(out);
+        },
+        extract(c) {
+            const token = String(c.headers["x-lf-usertoken"] || c.headers.lmtoken || c.headers.token || "").trim();
+            if (!/^[0-9a-f]{32}$/i.test(token)) return null;
+            const old = (c.oldList && c.oldList[0]) || {};
+            const entry = { token };
+            for (const f of ["mobile", "lmid"]) if (old[f]) entry[f] = old[f];
+            return { entry, label: entry.mobile ? maskPhone(entry.mobile) : "主账号" };
+        }
+    },
+    {
+        //拼多多单账号、单对象格式（与打卡/果园脚本 pdd_data 同形）：只认百亿补贴与果园接口，
+        //日常刷拼多多不触发；薅不停种子靠 capturedAt 与薅不停缓存裁决新旧
+        id: "pdd", name: "拼多多", envName: "pdd_data", storeKey: "pdd_data", group: "拼多多",
+        switchName: "pdd_enable", phase: "request",
+        match: /^https:\/\/(m\.pinduoduo\.net\/proxy\/api\/api\/brand-(burberry|sega)\/|mobile\.yangkeduo\.com\/(garden|proxy\/api\/api\/manor))/i,
+        isEntry: (o) => !!(o && o.token && o.uid),
+        identityOf: (e) => (e && e.uid ? String(e.uid) : ""),
+        credentialOf: (e) => String((e && e.token) || ""),
+        pasteEntries: (list) => list.slice(0, 1),
+        normalizeLocal(old) {
+            if (Array.isArray(old)) return old.filter((e) => e && e.token);
+            return old && typeof old === "object" && old.token ? [old] : [];
+        },
+        serializeLocal: (list) => JSON.stringify(Object.assign({}, list[0] || {}, { updatedAt: undefined })),
+        //上传清理：薅不停旧段合并时一并洗到白名单（capturedAt/renewedAt 种子裁决字段保留）
+        parsePaste(value) {
+            const text = String(value || "").trim();
+            if (!text) return [];
+            const parsed = parseJson(text);
+            const obj = Array.isArray(parsed) ? parsed[0] : parsed;
+            if (!obj || typeof obj !== "object" || !obj.token || !obj.uid) return null;
+            return [pddCleanEntry(obj)];
+        },
+        serializePaste: (entries) => JSON.stringify(pddCleanEntry(entries[0] || {})),
+        extract(c) {
+            const old = (c.oldList && c.oldList[0]) || {};
+            const jar = parseCookieJar(c.headers.cookie || "");
+            const token = String(c.headers.accesstoken || jar.PDDAccessToken || "").trim();
+            const query = parseQueryRaw(c.url);
+            const uid = String(query.pdduid && query.pdduid !== "0" ? query.pdduid : (jar.pdd_user_id && jar.pdd_user_id !== "0" ? jar.pdd_user_id : (old.uid || ""))).trim();
+            if (!token || !uid) return null;
+            const entry = Object.assign({}, old, {
+                token,
+                uid,
+                cookies: Object.assign({}, old.cookies || {}, jar, { PDDAccessToken: token, pdd_user_id: uid })
+            });
+            const uin = jar.pdd_user_uin || old.uin || "";
+            if (uin) {
+                entry.uin = uin;
+                entry.cookies.pdd_user_uin = uin;
+            }
+            const antiToken = String(c.headers["anti-token"] || "").trim();
+            if (antiToken.length >= 20) entry.antiToken = antiToken;
+            const etag = String(c.headers.etag || jar.ETag || jar.etag || "").trim();
+            if (etag) entry.etag = etag;
+            const ua = String(c.headers["user-agent"] || "").trim();
+            if (/iPhone|iPad|Android/i.test(ua)) entry.ua = ua;
+            const referer = String(c.headers.referer || "").trim();
+            if (/xbrand_points_landing|tandy_vase/i.test(referer)) entry.pageUrl = referer;
+            const encrypt = parseQueryDecoded(c.url.split("?")[1] || "").encrypt_access_from ||
+                parseQueryDecoded(referer.split("?")[1] || "").encrypt_access_from || "";
+            if (encrypt) entry.lightEncrypt = encrypt;
+            if (/brand_activity_subsidy\.html/i.test(c.url) && /[?&]home_rec_goods=/i.test(c.url)) entry.bsPageUrl = c.url;
+            //凭证换了才算新抓取：更新抓取时间并清续期标记，薅不停以此种子覆盖旧缓存并重新续期；
+            //同一凭证重复抓取不更新时间，避免每次进打卡页都重复同步通知
+            if (token !== old.token || !old.capturedAt) {
+                entry.capturedAt = Date.now();
+                delete entry.renewedAt;
+            }
+            delete entry.updatedAt;
+            //上传清理：抓取合并出的 cookies/条目只留白名单
+            return { entry: pddCleanEntry(entry), label: "未识别账号" };
+        }
+    },
+    {
+        //朴朴超市签到：薅不停自动取凭证为主、抓取保留兜底；只抓退出重新登录小程序时的
+        //登录响应（免登打开不走登录，不追其他页面），薅不停值每账号一条 JSON、& 分隔，
+        //按稳定 user_id 合并，同一账号重复抓取只更新不拆两条
+        id: "pupu", name: "朴朴超市", envName: "PUPU_TOKEN", storeKey: "pupu_data", group: "朴朴超市",
+        switchName: "pupu_enable", phase: "response",
+        match: /^https:\/\/cauth\.pupuapi\.com\/clientauth\/user\/society\/miniapp\/silent_login/,
+        isEntry: (o) => !!(o && o.token && o.user_id !== undefined && o.user_id !== null && String(o.user_id).trim()),
+        identityOf: (e) => String((e && e.user_id) || "").trim(),
+        credentialOf: (e) => String((e && e.token) || ""),
+        parsePaste(value) {
+            const text = String(value || "").trim();
+            if (!text) return [];
+            const entries = [];
+            for (const part of text.split(/[&\r\n]+/).map((v) => v.trim()).filter(Boolean)) {
+                const obj = parseJson(part);
+                if (!obj || typeof obj !== "object" || Array.isArray(obj) || !this.isEntry(obj)) return null;
+                entries.push({
+                    token: String(obj.token),
+                    user_id: obj.user_id,
+                    suid: String(obj.suid || ""),
+                    open_id: String(obj.open_id || ""),
+                    refresh_token: String(obj.refresh_token || "")
+                });
+            }
+            return entries;
+        },
+        serializePaste(entries) {
+            return entries.map((e) => JSON.stringify({
+                token: String(e.token || ""),
+                user_id: e.user_id,
+                suid: String(e.suid || ""),
+                open_id: String(e.open_id || ""),
+                refresh_token: String(e.refresh_token || "")
+            })).join("&");
+        },
+        extract(c) {
+            const data = ((decodeBody(c.resBody) || {}).data) || {};
+            const token = String(data.token || data.access_token || "").trim();
+            const userId = data.user_id;
+            if (!token || userId === undefined || userId === null || !String(userId).trim()) return null;
+            const old = c.oldList.find((e) => String(e.user_id) === String(userId)) || {};
+            const entry = {
+                token,
+                user_id: userId,
+                suid: String(data.suid || old.suid || ""),
+                open_id: String(data.open_id || old.open_id || ""),
+                refresh_token: String(data.refresh_token || old.refresh_token || "")
+            };
+            return { entry, label: String(data.nick_name || "").trim() || "未识别账号" };
         }
     },
 
@@ -1866,7 +2531,7 @@ async function run() {
     }
     const upserted = upsertAccount(list, entry, (e) => service.identityOf(e));
     list = upserted.list;
-    if (["aliyun"].includes(service.id) && credential && service.identityOf(entry)) {
+    if (["aliyun", "tuhu", "haidilao"].includes(service.id) && credential && service.identityOf(entry)) {
         const map = identityMapOf(service);
         map[valueFingerprint(credential)] = service.identityOf(entry);
         $.setdata(JSON.stringify(map), `${service.storeKey}_identity_map`);

@@ -128,11 +128,11 @@ test("version single source of truth", () => {
   assert.ok(cl.indexOf("## V" + v) > -1 && cl.indexOf("## V" + v) < cl.indexOf("## V", cl.indexOf("## V" + v) + 5) || !cl.includes("## V", cl.indexOf("## V" + v) + 5), "CHANGELOG top entry must be current version");
 });
 
-// 开关口径守门（Young 2026-12-31）：只留 13 服务开关，无总开关/本地开关；
+// 开关口径守门（Young 2026-12-31）：只留 27 服务开关，无总开关/本地开关；
 // QX 每服务独立资源；脚本无 http 外发能力、无面板残留词
 test("switches: only per-service, QX per-service snippets, no residue", () => {
   const root = path.join(__dirname, "..");
-  const svc = ["jd","geely","kkwp","gqsh","hshtl","wt","ydyp","bilibili","aliyun","doubao","bodian","kugou","wedome"];
+  const svc = ["jd","geely","kkwp","gqsh","hshtl","lc","miniso","t3","wt","xmh","xxyx","xyhm","wmbwc","ydyp","bilibili","tuhu","haidilao","aliyun","hellobike","doubao","opple","bodian","kugou","lhtj","pdd","wedome","pupu"];
   const all = ["loon/cookie-fresh.lpx","surge/cookie-fresh.sgmodule","shadowrocket/cookie-fresh.module",
     "stash/cookie-fresh.stoverride","egern/cookie-fresh.yaml","scripts/capture.js","scripts/egern.js","README.md"];
   for (const f of all) {
@@ -153,7 +153,7 @@ test("switches: only per-service, QX per-service snippets, no residue", () => {
   // 规则正则全编译（生成器 RULES 是六配置同一来源）
   const gen = fs.readFileSync(path.join(root, "tools/gen_configs.py"), "utf8");
   const pats = [...gen.matchAll(/r"(\^https:[^"]+)"/g)].map((m) => m[1]);
-  assert.strictEqual(pats.length, 16);
+  assert.strictEqual(pats.length, 32);
   for (const pat of pats) assert.doesNotThrow(() => new RegExp(pat), pat);
 });
 
@@ -222,4 +222,40 @@ test("Egern 填专属链接：通知 action openUrl", async () => {
   const n = notes.find((x) => x.action && x.action.type === "openUrl");
   assert.ok(n, "应有 openUrl 动作");
   assert.strictEqual(n.action.url, LINK + "&s=jd");
+});
+
+// V1.3.0 新增 14 服务抓取抽测（YYB 兜底）
+test("莱充抓取通知带 clipboard 且深链 s=lc", async () => {
+  const { notes } = await runCapture({ $loon: "3.5.1", $argument: { haobuting_link: LINK },
+    $request: { url: "https://saas.laichon.com/api/app/task", method: "GET",
+      headers: { authorization: "Bearer testtoken123", openid: "oid-lc-1", "user-agent": "MicroMessenger" } } });
+  const n = notes.find((x) => x.o && x.o.clipboard);
+  assert.ok(n && /oid-lc-1/.test(n.o.clipboard), "剪贴板应含 openid");
+  assert.strictEqual(n.o.openUrl, LINK + "&s=lc");
+});
+
+test("名创抓取剪贴板含 skey 不含 yyb_ref", async () => {
+  const { notes } = await runCapture({ $loon: "3.5.1", $argument: {},
+    $request: { url: "https://member-center.miniso.com/userinfo/userinfo/GetUserInfoV3", method: "GET",
+      headers: { "content-openid": "oid-ms-1", "content-skey": "aaa.bbb.ccc", "user-agent": "MicroMessenger" } } });
+  const clip = notes.map((x) => x.o && x.o.clipboard).filter(Boolean).join("\n");
+  assert.match(clip, /oid-ms-1/);
+  assert.ok(!clip.includes("yyb_ref"));
+});
+
+test("朴朴登录响应抓取", async () => {
+  const { notes } = await runCapture({ $loon: "3.5.1", $argument: {},
+    $request: { url: "https://cauth.pupuapi.com/clientauth/user/society/miniapp/silent_login/", method: "POST", headers: {}, body: "{}" },
+    $response: { status: 200, headers: {}, body: JSON.stringify({ data: { token: "pupu-token-1", user_id: 12345, suid: "s1" } }) } });
+  const clip = notes.map((x) => x.o && x.o.clipboard).filter(Boolean).join("\n");
+  assert.match(clip, /pupu-token-1/);
+  assert.match(clip, /12345/);
+});
+
+test("龙湖抓取单对象格式", async () => {
+  const { notes } = await runCapture({ $loon: "3.5.1", $argument: {},
+    $request: { url: "https://gw2c-hw-open.longfor.com/api/member", method: "GET",
+      headers: { "x-lf-usertoken": "0123456789abcdef0123456789abcdef" } } });
+  const clip = notes.map((x) => x.o && x.o.clipboard).filter(Boolean).join("\n");
+  assert.match(clip, /0123456789abcdef0123456789abcdef/);
 });

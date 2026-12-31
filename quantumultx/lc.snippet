@@ -1,0 +1,9 @@
+# CookieFresh 更新凭证 V1.3.0 莱充
+# 抓到凭证发通知，点击通知复制，粘贴到薅不停续期；参数 haobuting_link 填薅不停专属链接后点击通知打开对应脚本页。不直连任何面板，凭证只在本机。
+# QX 无参数：这条资源开=抓，关=不抓
+# 薅不停专属链接（可选）：QX 无参数界面，把链接写入持久化键 haobuting_link（BoxJS 等），或本地副本脚本地址后加 #haobuting_link=<链接>；填了点击通知复制并打开薅不停对应脚本页
+
+# 莱充：打开莱充小程序进积分任务页
+^https://saas\.laichon\.com/api/app/ url script-request-header https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js
+
+hostname = saas.laichon.com

@@ -1,12 +1,12 @@
-# CookieFresh 更新凭证 V1.2.0
+# CookieFresh 更新凭证 V1.3.0
 
-抓取各 App 登录凭证，点击通知复制，再粘贴到薅不停对应脚本详情里续期。
+抓取各 App 登录凭证，点击通知复制，再粘贴到薅不停对应脚本详情里续期。支持 27 个服务：平时自动续期的（莱充、名创、T3、飞鹤、晓晓、西亚、歪麦、途虎、海底捞、哈啰、欧普、龙湖、拼多多、朴朴等）自动续期故障时，也能自己抓了粘贴兜底。
 
 **不直连任何面板。** 凭证只在本机通知、剪贴板和本地存储里，脚本不把凭证发到任何第三方服务器（抓取时只读你自己 App 发出的请求）。
 
 ## 订阅链接（按你用的 App 选一个）
 
-| 客户端 | 订阅链接（当前版本 V1.2.0） |
+| 客户端 | 订阅链接（当前版本 V1.3.0） |
 |---|---|
 | Loon | https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/loon/cookie-fresh.lpx |
 | Surge | https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/surge/cookie-fresh.sgmodule |
@@ -59,6 +59,20 @@ Stash / 小火箭点击通知复制未经官方确认，复制不到时看脚本
 | <img src="icon/doubao.png" width="28"> 豆包 | Safari 打开 www.doubao.com 登录后进对话页（不要开豆包 App） |
 | <img src="icon/bodian.png" width="28"> 波点音乐 | 进赚钱页 |
 | <img src="icon/kugou.png" width="28"> 酷狗概念版 | 进任务中心 |
+| <img src="icon/lc.png" width="28"> 莱充 | 微信小程序进积分任务页 |
+| <img src="icon/miniso.png" width="28"> 名创优品 | 微信小程序进会员页 |
+| <img src="icon/t3.png" width="28"> T3打车 | 打开 T3 出行 App 或小程序进省钱中心（登录时也会补抓续期凭证） |
+| <img src="icon/xmh.png" width="28"> 飞鹤星妈会 | 微信小程序进首页 |
+| <img src="icon/xxyx.png" width="28"> 晓晓优选 | 打开晓晓优选 App 进「我的」 |
+| <img src="icon/xyhm.png" width="28"> 西亚和美 | 微信小程序进「我的/会员中心」 |
+| <img src="icon/wmbwc.jpg" width="28"> 歪麦 | 打开歪麦 App 进「我的」（复制内容含提现参数模板，填过支付密码的别外传） |
+| <img src="icon/tuhu.png" width="28"> 途虎养车 | 微信小程序进「我的」或积分中心（附带 blackbox 单独一条通知复制） |
+| <img src="icon/haidilao.png" width="28"> 海底捞 | 微信小程序进「我的」签到入口（重新登录时一次抓齐） |
+| <img src="icon/hellobike.png" width="28"> 哈啰出行 | 微信小程序进福利中心 |
+| <img src="icon/opple.png" width="28"> 欧普照明 | 微信小程序进会员页 |
+| <img src="icon/lhtj.png" width="28"> 龙湖天街 | 打开龙湖天街 App 会员页停留几秒，不用找签到入口 |
+| <img src="icon/pdd.jpg" width="28"> 拼多多 | 打开拼多多进百亿补贴会员页或多多果园（日常浏览不触发；单账号） |
+| <img src="icon/pupu.jpg" width="28"> 朴朴超市 | 退出重新登录朴朴小程序时抓（免登打开不抓，平时不用打开） |
 | <img src="icon/wedome.png" width="28"> 味多美 | 微信小程序进「我的/会员」页（抓的是长期有效的会员标识，抓一次粘贴即可，不用反复续） |
 
 每个服务一个开关，在插件/模块详情参数里关；`haobuting_link` 是薅不停专属链接参数（见上）（Quantumult X 无参数：只订 `quantumultx/<服务>.snippet` 独立条，资源开关就是服务开关，见 GUIDE.md）。没有总开关，整插件停用在 App 里关插件/模块本身。
@@ -72,6 +86,6 @@ Stash / 小火箭点击通知复制未经官方确认，复制不到时看脚本
 ## 参考
 
 移动云盘抓取点 @TomCatXue MyCookieCenter；阿里云盘 @zqzess rule_for_quantumultX；
-波点/酷狗 @yang7758258 ohhh_QL-Script；京东字段清单 @zhurui360-dot jd-ck-module（README 层面）。
+波点/酷狗/哈啰/欧普 @yang7758258 ohhh_QL-Script；途虎/海底捞 @MaYIHEI paperclip；京东字段清单 @zhurui360-dot jd-ck-module（README 层面）。
 
 版本与更新记录见 [CHANGELOG.md](CHANGELOG.md)。

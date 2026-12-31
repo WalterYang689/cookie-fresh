@@ -26,13 +26,29 @@ RULES = [
  ("doubao","豆包","request",r"^https://www\.doubao\.com/(chat(/|\?|$)|(\?|$))",False,"Safari 打开 www.doubao.com 登录后进对话页"),
  ("bodian","波点音乐","request",r"^https://bd-api\.kuwo\.cn/api/advert/earning/h5/",False,"打开波点音乐进赚钱页"),
  ("kugou","酷狗概念版","request",r"^https://gateway\.kugou\.com/yutc/youth/",False,"打开酷狗概念版进任务中心"),
+ ("lc","莱充","request",r"^https://saas\.laichon\.com/api/app/",False,"打开莱充小程序进积分任务页"),
+ ("miniso","名创优品","request",r"^https://member-center\.miniso\.com/userinfo/userinfo/GetUserInfoV3",False,"打开名创优品小程序进会员页"),
+ ("t3","T3打车","request",r"^https://passenger\.t3go\.cn/",True,"打开 T3 出行 App 或小程序进省钱中心"),
+ ("t3","T3打车登录","response",r"^https://passenger\.t3go\.cn/.*(wpn/checkLogin|login/loginThirdMini)",True,"T3 登录响应补续期凭证"),
+ ("xmh","飞鹤星妈会","response",r"^https://momclub\.feihe\.com/capis/c/user/memberInfo",True,"打开飞鹤星妈会小程序进首页"),
+ ("xxyx","晓晓优选","response",r"^https://xxyx-client-api\.xiaoxiaoyouxuan\.com/my/",True,"打开晓晓优选 App 进「我的」"),
+ ("xyhm","西亚和美","response",r"^https://vip\.bcjxh\.com/api/member/card/",True,"打开西亚和美小程序进「我的/会员中心」"),
+ ("wmbwc","歪麦","response",r"^https://wmapp-api\.waimaimingtang\.com/api/api/v2/user/api_user_info_one/",True,"打开歪麦 App 进「我的」"),
+ ("tuhu","途虎养车","request",r"^https://((cl|mkt|shop)-gateway\.tuhu\.cn/|api\.tuhu\.cn/User/(GetMemberSignInInfoAsync|GetRightsList|GetUserCurrentAndNextGradeInfo))",False,"打开途虎养车小程序进「我的」或积分中心"),
+ ("haidilao","海底捞","request",r"^https://superapp-public\.kiwa-tech\.com/activity/wxapp/signin/(query|querySite|querySwitch|queryFragment|signin)",False,"打开海底捞小程序进「我的」签到入口"),
+ ("haidilao","海底捞登录","response",r"^https://superapp-public\.kiwa-tech\.com/api/gateway/login/center/login/wechatLogin",True,"海底捞小程序登录响应一次抓齐"),
+ ("hellobike","哈啰出行","request",r"^https://api\.hellobike\.com/",True,"打开哈啰小程序进福利中心"),
+ ("opple","欧普照明","request",r"^https://kfscrm\.opple\.com/opple/scrm/",False,"打开欧普照明小程序进会员页"),
+ ("lhtj","龙湖天街","request",r"^https://gw2c-hw-open\.longfor\.com/",False,"打开龙湖天街 App 会员页停留几秒，不用找签到入口"),
+ ("pdd","拼多多","request",r"^https://(m\.pinduoduo\.net/proxy/api/api/brand-(burberry|sega)/|mobile\.yangkeduo\.com/(garden|proxy/api/api/manor))",False,"打开拼多多进百亿补贴会员页或多多果园，日常浏览不触发"),
+ ("pupu","朴朴超市","response",r"^https://cauth\.pupuapi\.com/clientauth/user/society/miniapp/silent_login/",True,"退出重新登录朴朴小程序时抓，免登打开不抓"),
  ("wedome","味多美","response",r"^https://scrm-b\.zjian\.net/api/member/(minaLogin|find)",True,"微信小程序「味多美」进「我的/会员」页"),
 ]
 HOSTS = ["api.m.jd.com","me-api.jd.com","plogin.m.jd.com","wq.jd.com","home.m.jd.com","sh.jd.com","im-x.jd.com",
  "qiwei-front.jdl.com","app.geely.com","drive-m.quark.cn","drive-member.quark.cn","apigw.zzgqsh.com",
  "app.szhsbwc.top","api.wetalkapp.com","user-njs.yun.139.com","mrp.mcloud.139.com","m.mcloud.139.com",
  "api.bilibili.com","auth.alipan.com","auth.aliyundrive.com","www.doubao.com","bd-api.kuwo.cn",
- "gateway.kugou.com","scrm-b.zjian.net"]
+ "gateway.kugou.com","saas.laichon.com","member-center.miniso.com","passenger.t3go.cn","momclub.feihe.com","xxyx-client-api.xiaoxiaoyouxuan.com","vip.bcjxh.com","wmapp-api.waimaimingtang.com","api.tuhu.cn","cl-gateway.tuhu.cn","mkt-gateway.tuhu.cn","shop-gateway.tuhu.cn","superapp-public.kiwa-tech.com","api.hellobike.com","kfscrm.opple.com","gw2c-hw-open.longfor.com","m.pinduoduo.net","mobile.yangkeduo.com","cauth.pupuapi.com","scrm-b.zjian.net"]
 # 只留每服务一个开关（Young 2026-12-31 定版）：无总开关、无本地存储开关，
 # 默认抓到通知复制、多账号本地合并。QX 无参数，拆每服务独立资源启停。
 SWITCHES = [("jd_enable","京东","京东 App 逛一逛+我的页下拉"),("geely_enable","吉利汽车","吉利汽车 App 刷新任意页面"),
@@ -41,6 +57,13 @@ SWITCHES = [("jd_enable","京东","京东 App 逛一逛+我的页下拉"),("geel
  ("ydyp_enable","移动云盘","移动云盘首页+签到领云朵"),("bilibili_enable","B站","哔哩哔哩 App 任意页面"),
  ("aliyun_enable","阿里云盘","阿里云盘等登录态刷新"),("doubao_enable","豆包","Safari 豆包网页版对话页"),
  ("bodian_enable","波点音乐","波点音乐赚钱页"),("kugou_enable","酷狗概念版","酷狗概念版任务中心"),
+ ("lc_enable","莱充","莱充小程序积分任务页"),("miniso_enable","名创优品","名创优品小程序会员页"),
+ ("t3_enable","T3打车","T3 省钱中心"),("xmh_enable","飞鹤星妈会","飞鹤星妈会小程序首页"),
+ ("xxyx_enable","晓晓优选","晓晓优选 App 我的页"),("xyhm_enable","西亚和美","西亚和美小程序会员中心"),
+ ("wmbwc_enable","歪麦","歪麦 App 我的页"),("tuhu_enable","途虎养车","途虎小程序我的/积分中心"),
+ ("haidilao_enable","海底捞","海底捞小程序签到入口"),("hellobike_enable","哈啰出行","哈啰小程序福利中心"),
+ ("opple_enable","欧普照明","欧普照明小程序会员页"),("lhtj_enable","龙湖天街","龙湖天街 App 会员页"),
+ ("pdd_enable","拼多多","拼多多百亿补贴/果园"),("pupu_enable","朴朴超市","朴朴小程序重新登录"),
  ("wedome_enable","味多美","味多美小程序我的/会员页")]
 ARGS = ",".join(k for k,_,_ in SWITCHES)
 
@@ -49,7 +72,7 @@ def w(path, text):
 
 # Loon
 loon = [f"""#!name= CookieFresh 更新凭证
-#!desc= {DESC}\\nV{VERSION} 26-12-31 11:45:00 新增薅不停专属链接参数，填了点击通知打开薅不停对应脚本页
+#!desc= {DESC}\\nV{VERSION} 26-12-31 12:00:00 新增莱充/名创/T3/飞鹤/晓晓/西亚/歪麦/途虎/海底捞/哈啰/欧普/龙湖/拼多多/朴朴抓取，YYB 故障时自己抓了粘贴续期
 #!author= @WalterYang
 #!homepage= https://github.com/WalterYang689/cookie-fresh
 #!loon_version= 3.5.1(983)
@@ -109,7 +132,15 @@ SVC_HOSTS = {
  "ydyp": ["user-njs.yun.139.com","mrp.mcloud.139.com","m.mcloud.139.com"],
  "bilibili": ["api.bilibili.com"], "aliyun": ["auth.alipan.com","auth.aliyundrive.com"],
  "doubao": ["www.doubao.com"], "bodian": ["bd-api.kuwo.cn"],
- "kugou": ["gateway.kugou.com"], "wedome": ["scrm-b.zjian.net"],
+ "kugou": ["gateway.kugou.com"],
+ "lc": ["saas.laichon.com"], "miniso": ["member-center.miniso.com"], "t3": ["passenger.t3go.cn"],
+ "xmh": ["momclub.feihe.com"], "xxyx": ["xxyx-client-api.xiaoxiaoyouxuan.com"], "xyhm": ["vip.bcjxh.com"],
+ "wmbwc": ["wmapp-api.waimaimingtang.com"],
+ "tuhu": ["api.tuhu.cn","cl-gateway.tuhu.cn","mkt-gateway.tuhu.cn","shop-gateway.tuhu.cn"],
+ "haidilao": ["superapp-public.kiwa-tech.com"], "hellobike": ["api.hellobike.com"],
+ "opple": ["kfscrm.opple.com"], "lhtj": ["gw2c-hw-open.longfor.com"],
+ "pdd": ["m.pinduoduo.net","mobile.yangkeduo.com"], "pupu": ["cauth.pupuapi.com"],
+ "wedome": ["scrm-b.zjian.net"],
 }
 assert sorted(h for v in SVC_HOSTS.values() for h in v) == sorted(HOSTS), "SVC_HOSTS 与 HOSTS 不一致"
 for sw,name,_ in SWITCHES:

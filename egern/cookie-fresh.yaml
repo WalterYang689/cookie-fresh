@@ -1,5 +1,5 @@
 name: CookieFresh 更新凭证
-description: 抓到凭证发通知，点击通知复制，粘贴到薅不停续期；参数 haobuting_link 填薅不停专属链接后点击通知打开对应脚本页。不直连任何面板，凭证只在本机。 V1.2.0
+description: 抓到凭证发通知，点击通知复制，粘贴到薅不停续期；参数 haobuting_link 填薅不停专属链接后点击通知打开对应脚本页。不直连任何面板，凭证只在本机。 V1.3.0
 author: "@WalterYang"
 env_schema:
   haobuting_link:
@@ -51,6 +51,62 @@ env_schema:
     default_value: "true"
   kugou_enable:
     name: 酷狗概念版
+    options: ["true", "false"]
+    default_value: "true"
+  lc_enable:
+    name: 莱充
+    options: ["true", "false"]
+    default_value: "true"
+  miniso_enable:
+    name: 名创优品
+    options: ["true", "false"]
+    default_value: "true"
+  t3_enable:
+    name: T3打车
+    options: ["true", "false"]
+    default_value: "true"
+  xmh_enable:
+    name: 飞鹤星妈会
+    options: ["true", "false"]
+    default_value: "true"
+  xxyx_enable:
+    name: 晓晓优选
+    options: ["true", "false"]
+    default_value: "true"
+  xyhm_enable:
+    name: 西亚和美
+    options: ["true", "false"]
+    default_value: "true"
+  wmbwc_enable:
+    name: 歪麦
+    options: ["true", "false"]
+    default_value: "true"
+  tuhu_enable:
+    name: 途虎养车
+    options: ["true", "false"]
+    default_value: "true"
+  haidilao_enable:
+    name: 海底捞
+    options: ["true", "false"]
+    default_value: "true"
+  hellobike_enable:
+    name: 哈啰出行
+    options: ["true", "false"]
+    default_value: "true"
+  opple_enable:
+    name: 欧普照明
+    options: ["true", "false"]
+    default_value: "true"
+  lhtj_enable:
+    name: 龙湖天街
+    options: ["true", "false"]
+    default_value: "true"
+  pdd_enable:
+    name: 拼多多
+    options: ["true", "false"]
+    default_value: "true"
+  pupu_enable:
+    name: 朴朴超市
     options: ["true", "false"]
     default_value: "true"
   wedome_enable:
@@ -148,6 +204,102 @@ scriptings:
       script_url: "https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/egern.js"
       body_required: false
       timeout: 30
+  - http_request:
+      name: CookieFresh-莱充
+      match: "^https://saas\\.laichon\\.com/api/app/"
+      script_url: "https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/egern.js"
+      body_required: false
+      timeout: 30
+  - http_request:
+      name: CookieFresh-名创优品
+      match: "^https://member-center\\.miniso\\.com/userinfo/userinfo/GetUserInfoV3"
+      script_url: "https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/egern.js"
+      body_required: false
+      timeout: 30
+  - http_request:
+      name: CookieFresh-T3打车
+      match: "^https://passenger\\.t3go\\.cn/"
+      script_url: "https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/egern.js"
+      body_required: true
+      timeout: 30
+  - http_response:
+      name: CookieFresh-T3打车登录
+      match: "^https://passenger\\.t3go\\.cn/.*(wpn/checkLogin|login/loginThirdMini)"
+      script_url: "https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/egern.js"
+      body_required: true
+      timeout: 30
+  - http_response:
+      name: CookieFresh-飞鹤星妈会
+      match: "^https://momclub\\.feihe\\.com/capis/c/user/memberInfo"
+      script_url: "https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/egern.js"
+      body_required: true
+      timeout: 30
+  - http_response:
+      name: CookieFresh-晓晓优选
+      match: "^https://xxyx-client-api\\.xiaoxiaoyouxuan\\.com/my/"
+      script_url: "https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/egern.js"
+      body_required: true
+      timeout: 30
+  - http_response:
+      name: CookieFresh-西亚和美
+      match: "^https://vip\\.bcjxh\\.com/api/member/card/"
+      script_url: "https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/egern.js"
+      body_required: true
+      timeout: 30
+  - http_response:
+      name: CookieFresh-歪麦
+      match: "^https://wmapp-api\\.waimaimingtang\\.com/api/api/v2/user/api_user_info_one/"
+      script_url: "https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/egern.js"
+      body_required: true
+      timeout: 30
+  - http_request:
+      name: CookieFresh-途虎养车
+      match: "^https://((cl|mkt|shop)-gateway\\.tuhu\\.cn/|api\\.tuhu\\.cn/User/(GetMemberSignInInfoAsync|GetRightsList|GetUserCurrentAndNextGradeInfo))"
+      script_url: "https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/egern.js"
+      body_required: false
+      timeout: 30
+  - http_request:
+      name: CookieFresh-海底捞
+      match: "^https://superapp-public\\.kiwa-tech\\.com/activity/wxapp/signin/(query|querySite|querySwitch|queryFragment|signin)"
+      script_url: "https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/egern.js"
+      body_required: false
+      timeout: 30
+  - http_response:
+      name: CookieFresh-海底捞登录
+      match: "^https://superapp-public\\.kiwa-tech\\.com/api/gateway/login/center/login/wechatLogin"
+      script_url: "https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/egern.js"
+      body_required: true
+      timeout: 30
+  - http_request:
+      name: CookieFresh-哈啰出行
+      match: "^https://api\\.hellobike\\.com/"
+      script_url: "https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/egern.js"
+      body_required: true
+      timeout: 30
+  - http_request:
+      name: CookieFresh-欧普照明
+      match: "^https://kfscrm\\.opple\\.com/opple/scrm/"
+      script_url: "https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/egern.js"
+      body_required: false
+      timeout: 30
+  - http_request:
+      name: CookieFresh-龙湖天街
+      match: "^https://gw2c-hw-open\\.longfor\\.com/"
+      script_url: "https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/egern.js"
+      body_required: false
+      timeout: 30
+  - http_request:
+      name: CookieFresh-拼多多
+      match: "^https://(m\\.pinduoduo\\.net/proxy/api/api/brand-(burberry|sega)/|mobile\\.yangkeduo\\.com/(garden|proxy/api/api/manor))"
+      script_url: "https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/egern.js"
+      body_required: false
+      timeout: 30
+  - http_response:
+      name: CookieFresh-朴朴超市
+      match: "^https://cauth\\.pupuapi\\.com/clientauth/user/society/miniapp/silent_login/"
+      script_url: "https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/egern.js"
+      body_required: true
+      timeout: 30
   - http_response:
       name: CookieFresh-味多美
       match: "^https://scrm-b\\.zjian\\.net/api/member/(minaLogin|find)"
@@ -179,4 +331,22 @@ mitm:
     - "www.doubao.com"
     - "bd-api.kuwo.cn"
     - "gateway.kugou.com"
+    - "saas.laichon.com"
+    - "member-center.miniso.com"
+    - "passenger.t3go.cn"
+    - "momclub.feihe.com"
+    - "xxyx-client-api.xiaoxiaoyouxuan.com"
+    - "vip.bcjxh.com"
+    - "wmapp-api.waimaimingtang.com"
+    - "api.tuhu.cn"
+    - "cl-gateway.tuhu.cn"
+    - "mkt-gateway.tuhu.cn"
+    - "shop-gateway.tuhu.cn"
+    - "superapp-public.kiwa-tech.com"
+    - "api.hellobike.com"
+    - "kfscrm.opple.com"
+    - "gw2c-hw-open.longfor.com"
+    - "m.pinduoduo.net"
+    - "mobile.yangkeduo.com"
+    - "cauth.pupuapi.com"
     - "scrm-b.zjian.net"

@@ -1,4 +1,4 @@
-# CookieFresh 更新凭证 V1.2.0 整包
+# CookieFresh 更新凭证 V1.3.0 整包
 # 抓到凭证发通知，点击通知复制，粘贴到薅不停续期；参数 haobuting_link 填薅不停专属链接后点击通知打开对应脚本页。不直连任何面板，凭证只在本机。
 # QX 无参数：这条资源开=抓，关=不抓
 # 薅不停专属链接（可选）：QX 无参数界面，把链接写入持久化键 haobuting_link（BoxJS 等），或本地副本脚本地址后加 #haobuting_link=<链接>；填了点击通知复制并打开薅不停对应脚本页
@@ -33,7 +33,39 @@
 ^https://bd-api\.kuwo\.cn/api/advert/earning/h5/ url script-request-header https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js
 # 酷狗概念版：打开酷狗概念版进任务中心
 ^https://gateway\.kugou\.com/yutc/youth/ url script-request-header https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js
+# 莱充：打开莱充小程序进积分任务页
+^https://saas\.laichon\.com/api/app/ url script-request-header https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js
+# 名创优品：打开名创优品小程序进会员页
+^https://member-center\.miniso\.com/userinfo/userinfo/GetUserInfoV3 url script-request-header https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js
+# T3打车：打开 T3 出行 App 或小程序进省钱中心
+^https://passenger\.t3go\.cn/ url script-request-body https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js
+# T3打车登录：T3 登录响应补续期凭证
+^https://passenger\.t3go\.cn/.*(wpn/checkLogin|login/loginThirdMini) url script-response-body https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js
+# 飞鹤星妈会：打开飞鹤星妈会小程序进首页
+^https://momclub\.feihe\.com/capis/c/user/memberInfo url script-response-body https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js
+# 晓晓优选：打开晓晓优选 App 进「我的」
+^https://xxyx-client-api\.xiaoxiaoyouxuan\.com/my/ url script-response-body https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js
+# 西亚和美：打开西亚和美小程序进「我的/会员中心」
+^https://vip\.bcjxh\.com/api/member/card/ url script-response-body https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js
+# 歪麦：打开歪麦 App 进「我的」
+^https://wmapp-api\.waimaimingtang\.com/api/api/v2/user/api_user_info_one/ url script-response-body https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js
+# 途虎养车：打开途虎养车小程序进「我的」或积分中心
+^https://((cl|mkt|shop)-gateway\.tuhu\.cn/|api\.tuhu\.cn/User/(GetMemberSignInInfoAsync|GetRightsList|GetUserCurrentAndNextGradeInfo)) url script-request-header https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js
+# 海底捞：打开海底捞小程序进「我的」签到入口
+^https://superapp-public\.kiwa-tech\.com/activity/wxapp/signin/(query|querySite|querySwitch|queryFragment|signin) url script-request-header https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js
+# 海底捞登录：海底捞小程序登录响应一次抓齐
+^https://superapp-public\.kiwa-tech\.com/api/gateway/login/center/login/wechatLogin url script-response-body https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js
+# 哈啰出行：打开哈啰小程序进福利中心
+^https://api\.hellobike\.com/ url script-request-body https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js
+# 欧普照明：打开欧普照明小程序进会员页
+^https://kfscrm\.opple\.com/opple/scrm/ url script-request-header https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js
+# 龙湖天街：打开龙湖天街 App 会员页停留几秒，不用找签到入口
+^https://gw2c-hw-open\.longfor\.com/ url script-request-header https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js
+# 拼多多：打开拼多多进百亿补贴会员页或多多果园，日常浏览不触发
+^https://(m\.pinduoduo\.net/proxy/api/api/brand-(burberry|sega)/|mobile\.yangkeduo\.com/(garden|proxy/api/api/manor)) url script-request-header https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js
+# 朴朴超市：退出重新登录朴朴小程序时抓，免登打开不抓
+^https://cauth\.pupuapi\.com/clientauth/user/society/miniapp/silent_login/ url script-response-body https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js
 # 味多美：微信小程序「味多美」进「我的/会员」页
 ^https://scrm-b\.zjian\.net/api/member/(minaLogin|find) url script-response-body https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/scripts/capture.js
 
-hostname = api.m.jd.com, me-api.jd.com, plogin.m.jd.com, wq.jd.com, home.m.jd.com, sh.jd.com, im-x.jd.com, qiwei-front.jdl.com, app.geely.com, drive-m.quark.cn, drive-member.quark.cn, apigw.zzgqsh.com, app.szhsbwc.top, api.wetalkapp.com, user-njs.yun.139.com, mrp.mcloud.139.com, m.mcloud.139.com, api.bilibili.com, auth.alipan.com, auth.aliyundrive.com, www.doubao.com, bd-api.kuwo.cn, gateway.kugou.com, scrm-b.zjian.net
+hostname = api.m.jd.com, me-api.jd.com, plogin.m.jd.com, wq.jd.com, home.m.jd.com, sh.jd.com, im-x.jd.com, qiwei-front.jdl.com, app.geely.com, drive-m.quark.cn, drive-member.quark.cn, apigw.zzgqsh.com, app.szhsbwc.top, api.wetalkapp.com, user-njs.yun.139.com, mrp.mcloud.139.com, m.mcloud.139.com, api.bilibili.com, auth.alipan.com, auth.aliyundrive.com, www.doubao.com, bd-api.kuwo.cn, gateway.kugou.com, saas.laichon.com, member-center.miniso.com, passenger.t3go.cn, momclub.feihe.com, xxyx-client-api.xiaoxiaoyouxuan.com, vip.bcjxh.com, wmapp-api.waimaimingtang.com, api.tuhu.cn, cl-gateway.tuhu.cn, mkt-gateway.tuhu.cn, shop-gateway.tuhu.cn, superapp-public.kiwa-tech.com, api.hellobike.com, kfscrm.opple.com, gw2c-hw-open.longfor.com, m.pinduoduo.net, mobile.yangkeduo.com, cauth.pupuapi.com, scrm-b.zjian.net

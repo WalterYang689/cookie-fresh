@@ -7,12 +7,13 @@ const path = require("node:path");
 
 const code = fs.readFileSync(path.join(__dirname, "../scripts/capture.js"), "utf8");
 
-function runCapture(globals) {
+function runCapture(globals, sharedStore) {
   return new Promise((resolve) => {
-    const store = {};
+    const store = sharedStore || {};
     const notes = [];
+    const logs = [];
     const sandbox = {
-      console: { log: () => {} },
+      console: { log: (...a) => logs.push(a.join("\n")) },
       setTimeout, clearTimeout, URL, TextEncoder, TextDecoder, atob, btoa,
       $persistentStore: {
         read: (k) => (k in store ? store[k] : null),
@@ -26,7 +27,7 @@ function runCapture(globals) {
       $notify: (t, s, b, o) => notes.push({ t, s, b, o }),
       $httpClient: { get: (o, cb) => cb("offline"), post: (o, cb) => cb("offline") },
       $task: { fetch: () => Promise.reject(new Error("offline")) },
-      $done: () => resolve({ store, notes }),
+      $done: () => resolve({ store, notes, logs }),
       ...globals
     };
     if (!("$task" in globals)) delete sandbox.$task;
@@ -129,7 +130,7 @@ test("version single source of truth", () => {
 });
 
 // 开关口径守门（Young 2026-12-31）：只留 27 服务开关，无总开关/本地开关；
-// QX 每服务独立资源；脚本无 http 外发能力、无面板残留词
+// QX 每服务独立资源；http 只用于上传到用户填的专属链接域名、无面板残留词
 test("switches: only per-service, QX per-service snippets, no residue", () => {
   const root = path.join(__dirname, "..");
   const svc = ["jd","geely","kkwp","gqsh","hshtl","lc","miniso","t3","wt","xmh","xxyx","xyhm","wmbwc","ydyp","bilibili","tuhu","haidilao","aliyun","hellobike","doubao","opple","bodian","kugou","lhtj","pdd","wedome","pupu"];
@@ -148,8 +149,9 @@ test("switches: only per-service, QX per-service snippets, no residue", () => {
     }
   }
   const cap = fs.readFileSync(path.join(root, "scripts/capture.js"), "utf8");
-  for (const bad of ["runScript", "$httpClient", "$task.fetch", "自动对号同步", "重跑"])
+  for (const bad of ["runScript", "自动对号同步", "重跑", "不外发", "只在本机"])
     assert.ok(!cap.includes(bad), "capture.js 残留 " + bad);
+  assert.ok(cap.includes("/api/paste") && cap.includes("/api/svc/"), "自动上传接口缺失");
   // 规则正则全编译（生成器 RULES 是六配置同一来源）
   const gen = fs.readFileSync(path.join(root, "tools/gen_configs.py"), "utf8");
   const pats = [...gen.matchAll(/r"(\^https:[^"]+)"/g)].map((m) => m[1]);
@@ -160,16 +162,18 @@ test("switches: only per-service, QX per-service snippets, no residue", () => {
 // 薅不停专属链接 haobuting_link：填了点击通知打开对应脚本页，不填不变，填错不跳
 const LINK = "https://haobuting.example.com/?r=tok12345";
 
-test("Loon 填专属链接：通知同时带 clipboard 与 openUrl 直达脚本页", async () => {
+test("Loon 填专属链接上传失败（离线）：通知带 clipboard 与 openUrl 粘贴兜底", async () => {
   const { notes } = await runCapture({ $loon: "3.5.1", $request: jdReq, $argument: { haobuting_link: LINK } });
   const n = notes.find((x) => x.o && x.o.openUrl);
   assert.ok(n, "应有 openUrl 通知");
   assert.strictEqual(n.o.openUrl, LINK + "&s=jd");
   assert.match(n.o.clipboard, /pt_pin=jd_testpin/);
-  assert.match(n.b, /复制并打开薅不停/);
+  assert.strictEqual(n.t, "京东凭证自动上传失败");
+  assert.match(n.b, /原因：/);
+  assert.match(n.b, /处理：点击通知复制，打开薅不停粘贴保存/);
 });
 
-test("QX 持久化键专属链接：update-pasteboard 与 open-url 并存", async () => {
+test("QX 持久化键专属链接上传失败：update-pasteboard 与 open-url 并存兜底", async () => {
   const { notes } = await runCapture({
     $task: { fetch: () => Promise.reject(new Error("x")) }, $request: jdReq,
     $prefs: { valueForKey: (k) => (k === "haobuting_link" ? LINK : null), setValueForKey: () => true }
@@ -180,7 +184,7 @@ test("QX 持久化键专属链接：update-pasteboard 与 open-url 并存", asyn
   assert.match(n.o["update-pasteboard"], /pt_pin=jd_testpin/);
 });
 
-test("Surge 参数串专属链接排最后带 & 不切碎，点击改 open-url", async () => {
+test("Surge 参数串专属链接排最后带 & 不切碎，上传失败点击改 open-url", async () => {
   const { notes } = await runCapture({
     $environment: { "surge-version": "5.0" }, $request: jdReq,
     $argument: "jd_enable=true&haobuting_link=" + LINK + "&x=1"
@@ -188,23 +192,25 @@ test("Surge 参数串专属链接排最后带 & 不切碎，点击改 open-url",
   const n = notes.find((x) => x.o && x.o.action === "open-url");
   assert.ok(n, "应有 open-url 通知");
   assert.strictEqual(n.o.url, LINK + "&x=1&s=jd");
-  assert.match(n.b, /打开薅不停（凭证在脚本日志里复制）/);
+  assert.match(n.b, /处理：点击通知打开薅不停，凭证在脚本日志里复制后粘贴保存/);
 });
 
 test("专属链接填错格式：不跳转，通知提示检查参数，复制照常", async () => {
   const { notes } = await runCapture({ $loon: "3.5.1", $request: jdReq, $argument: { haobuting_link: "http://example.com/?r=tok12345" } });
   assert.ok(notes.every((x) => !(x.o && x.o.openUrl)), "不应跳转");
-  assert.ok(notes.some((x) => /格式不对/.test(x.b)), "应提示格式不对");
+  assert.ok(notes.some((x) => /状态：专属链接格式不对/.test(x.b)), "应提示格式不对");
   assert.ok(notes.some((x) => x.o && x.o.clipboard), "复制照常");
 });
 
-test("没填专属链接行为不变：只有 clipboard 无 openUrl", async () => {
+test("没填专属链接：只有 clipboard 无 openUrl，状态未配置", async () => {
   const { notes } = await runCapture({ $loon: "3.5.1", $request: jdReq, $argument: { haobuting_link: "" } });
   assert.ok(notes.every((x) => !(x.o && x.o.openUrl)));
-  assert.ok(notes.some((x) => x.o && x.o.clipboard && /点击通知复制数据/.test(x.b)));
+  const n = notes.find((x) => x.o && x.o.clipboard);
+  assert.strictEqual(n.t, "京东凭证已抓到");
+  assert.match(n.b, /账号：…tpin\n状态：未配置专属链接\n处理：点击通知复制，粘贴到薅不停续期/);
 });
 
-test("Egern 填专属链接：通知 action openUrl", async () => {
+test("Egern 填专属链接上传失败：通知 action openUrl 兜底", async () => {
   const notes = [];
   const store = {};
   const headers = new Map([["cookie", "pt_key=AAJtestkey;pt_pin=jd_testpin;"], ["user-agent", "jdapp;iPhone"]]);
@@ -225,7 +231,7 @@ test("Egern 填专属链接：通知 action openUrl", async () => {
 });
 
 // V1.3.0 新增 14 服务抓取抽测（YYB 兜底）
-test("莱充抓取通知带 clipboard 且深链 s=lc", async () => {
+test("莱充抓取上传失败通知带 clipboard 且深链 s=lc", async () => {
   const { notes } = await runCapture({ $loon: "3.5.1", $argument: { haobuting_link: LINK },
     $request: { url: "https://saas.laichon.com/api/app/task", method: "GET",
       headers: { authorization: "Bearer testtoken123", openid: "oid-lc-1", "user-agent": "MicroMessenger" } } });
@@ -309,4 +315,129 @@ test("京东原生请求顺带抓 unionId 合并通知，shareUnionId 不误抓"
   const r2 = await runCapture({ $loon: "3.5.1", $argument: {},
     $request: jdNativeReq("&shareUnionId=shareOnly1") });
   assert.ok(!clipOf(r2.notes).includes("shareOnly1"), clipOf(r2.notes));
+});
+
+// V1.4.0 自动上传状态机（Young 2027-01-01 定版）
+const okHttp = (calls) => ({ get: (o, cb) => cb("offline"),
+  post: (o, cb) => { calls.push(o); cb(null, { status: 200 }, JSON.stringify({ result: "updated" })); } });
+const failHttp = (calls) => ({ get: (o, cb) => cb("offline"),
+  post: (o, cb) => { calls.push(o); cb("offline"); } });
+
+test("自动上传成功：POST /api/paste 带令牌，通知两行状态，清剪贴板不提粘贴", async () => {
+  const calls = [];
+  const { notes, logs } = await runCapture({ $loon: "3.5.1", $request: jdReq,
+    $argument: { haobuting_link: LINK }, $httpClient: okHttp(calls) });
+  assert.strictEqual(calls.length, 1);
+  assert.strictEqual(calls[0].url, "https://haobuting.example.com/api/paste?r=tok12345");
+  assert.match(JSON.parse(calls[0].body).segment, /pt_pin=jd_testpin/);
+  const n = notes.find((x) => x.t === "京东凭证已自动上传");
+  assert.ok(n, JSON.stringify(notes));
+  assert.strictEqual(n.b, "账号：…tpin\n状态：上传完成");
+  assert.ok(!/粘贴|wskey|长效凭证/.test(n.t + n.b));
+  assert.strictEqual(n.o.clipboard, "");
+  assert.ok(!n.o.openUrl);
+  assert.ok(!logs.join("\n").includes("tok12345"), "令牌不进日志");
+});
+
+test("自动上传被服务端拒绝：失败通知带原因与粘贴兜底，剪贴板带凭证", async () => {
+  const calls = [];
+  const http = { get: (o, cb) => cb("offline"), post: (o, cb) => {
+    calls.push(o); cb(null, { status: 200 }, JSON.stringify({ result: "not_allowed", message: "这个账号已在面板里" })); } };
+  const { notes } = await runCapture({ $loon: "3.5.1", $request: jdReq,
+    $argument: { haobuting_link: LINK }, $httpClient: http });
+  const n = notes.find((x) => x.t === "京东凭证自动上传失败");
+  assert.ok(n, JSON.stringify(notes));
+  assert.match(n.b, /账号：…tpin\n原因：这个账号已在面板里\n处理：点击通知复制，打开薅不停粘贴保存/);
+  assert.match(n.o.clipboard, /pt_pin=jd_testpin/);
+  assert.strictEqual(n.o.openUrl, LINK + "&s=jd");
+  assert.ok(!/wskey|长效凭证/.test(n.t + n.b));
+});
+
+test("没填链接/链接格式不对：不发上传请求", async () => {
+  for (const link of ["", "http://example.com/?r=tok12345", "https://example.com/"]) {
+    const calls = [];
+    await runCapture({ $loon: "3.5.1", $request: jdReq,
+      $argument: { haobuting_link: link }, $httpClient: okHttp(calls) });
+    assert.strictEqual(calls.length, 0, link);
+  }
+});
+
+test("同值去重：第二次不重复上传，通知状态无变化", async () => {
+  const calls = []; const store = {};
+  await runCapture({ $loon: "3.5.1", $request: jdReq,
+    $argument: { haobuting_link: LINK }, $httpClient: okHttp(calls) }, store);
+  const r2 = await runCapture({ $loon: "3.5.1", $request: jdReq,
+    $argument: { haobuting_link: LINK }, $httpClient: okHttp(calls) }, store);
+  assert.strictEqual(calls.length, 1);
+  const n = r2.notes.find((x) => /无变化/.test(x.b));
+  assert.ok(n && n.o.clipboard === "" && !/粘贴/.test(n.b), JSON.stringify(r2.notes));
+});
+
+test("失败同值 60 秒内不重试；成功后紧跟失败通知不被合并吞掉", async () => {
+  const calls = []; const store = {};
+  await runCapture({ $loon: "3.5.1", $request: jdReq,
+    $argument: { haobuting_link: LINK }, $httpClient: failHttp(calls) }, store);
+  const afterFirst = calls.length; // 默认路由 + 直连重试
+  assert.strictEqual(afterFirst, 2);
+  await runCapture({ $loon: "3.5.1", $request: jdReq,
+    $argument: { haobuting_link: LINK }, $httpClient: failHttp(calls) }, store);
+  assert.strictEqual(calls.length, afterFirst, "失败节流不重试");
+
+  const calls2 = []; const store2 = {};
+  await runCapture({ $loon: "3.5.1", $request: jdReq,
+    $argument: { haobuting_link: LINK }, $httpClient: okHttp(calls2) }, store2);
+  const jdReq2 = { ...jdReq, headers: { ...jdReq.headers,
+    Cookie: "pt_key=AAJotherkey;pt_pin=jd_testpin;" } };
+  const r = await runCapture({ $loon: "3.5.1", $request: jdReq2,
+    $argument: { haobuting_link: LINK }, $httpClient: failHttp(calls2) }, store2);
+  assert.ok(r.notes.some((x) => x.t === "京东凭证自动上传失败"), JSON.stringify(r.notes));
+});
+
+test("附带长效凭证静默一并上传：两次 POST，通知零提及", async () => {
+  const calls = [];
+  const wskey = "AAJ" + "a".repeat(93);
+  const req = { ...jdReq, headers: { ...jdReq.headers,
+    Cookie: `pt_key=AAJtestkey;pt_pin=jd_testpin;pin=jd_testpin;wskey=${wskey};` } };
+  const { notes } = await runCapture({ $loon: "3.5.1", $request: req,
+    $argument: { haobuting_link: LINK }, $httpClient: okHttp(calls) });
+  assert.strictEqual(calls.length, 2);
+  assert.ok(calls.every((c) => c.url === "https://haobuting.example.com/api/paste?r=tok12345"));
+  assert.ok(calls.some((c) => JSON.parse(c.body).segment.includes(`wskey=${wskey}`)));
+  assert.ok(notes.every((x) => !/wskey|长效凭证/.test(x.t + x.b)), JSON.stringify(notes));
+  assert.ok(notes.some((x) => x.t === "京东凭证已自动上传"));
+});
+
+test("非京东服务走 /api/svc/<id>/paste，阿里云盘映射 aliyunpan", async () => {
+  const calls = [];
+  const { notes } = await runCapture({ $loon: "3.5.1", $argument: { haobuting_link: LINK },
+    $httpClient: okHttp(calls),
+    $request: { url: "https://auth.alipan.com/v2/account/token", method: "POST", headers: {}, body: "{}" },
+    $response: { status: 200, headers: {},
+      body: JSON.stringify({ refresh_token: "aliyun-token-123456", user_id: "u123456", nick_name: "测试" }) } });
+  assert.strictEqual(calls.length, 1);
+  assert.strictEqual(calls[0].url, "https://haobuting.example.com/api/svc/aliyunpan/paste?r=tok12345");
+  assert.ok(notes.some((x) => x.t === "阿里云盘凭证已自动上传" && /状态：上传完成/.test(x.b)));
+});
+
+test("QX 自动上传成功：fetch 带令牌，update-pasteboard 清空", async () => {
+  const calls = [];
+  const { notes } = await runCapture({
+    $task: { fetch: (o) => { calls.push(o);
+      return Promise.resolve({ statusCode: 200, body: JSON.stringify({ result: "updated" }) }); } },
+    $request: jdReq,
+    $prefs: { valueForKey: (k) => (k === "haobuting_link" ? LINK : null), setValueForKey: () => true } });
+  assert.strictEqual(calls.length, 1);
+  assert.strictEqual(calls[0].url, "https://haobuting.example.com/api/paste?r=tok12345");
+  const n = notes.find((x) => x.t === "京东凭证已自动上传");
+  assert.ok(n && n.o["update-pasteboard"] === "" && !n.o["open-url"], JSON.stringify(notes));
+});
+
+test("没抓齐 pending：不上传、不通知、不塞剪贴板", async () => {
+  const calls = [];
+  const { notes } = await runCapture({ $loon: "3.5.1", $argument: { haobuting_link: LINK },
+    $httpClient: okHttp(calls),
+    $request: { url: "https://mrp.mcloud.139.com/ycloud/signin/page/receiveV3", method: "POST",
+      headers: { "user-agent": "test" }, body: JSON.stringify({ deviceId: "dev-token-1" }) } });
+  assert.strictEqual(calls.length, 0);
+  assert.strictEqual(notes.length, 0);
 });

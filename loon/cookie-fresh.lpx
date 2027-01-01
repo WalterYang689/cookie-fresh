@@ -1,15 +1,15 @@
 #!name= CookieFresh 更新凭证
-#!desc= 抓到凭证发通知，点击通知复制，粘贴到薅不停续期；参数 haobuting_link 填薅不停专属链接后点击通知打开对应脚本页。不直连任何面板，凭证只在本机。\nV1.3.1 26-12-31 14:14:47 京东凭证抓取更全：打开京东更容易一次攒齐全参数，快递小哥凭证打开京东也能顺带合并
+#!desc= 抓到凭证自动续期：参数 haobuting_link 填薅不停专属链接后自动上传薅不停，不用去网页粘贴；没填点击通知复制手动粘贴。凭证只发往你填的链接域名。\nV1.4.0 27-01-01 21:17:32 填薅不停专属链接后抓到凭证自动上传，不用再去网页粘贴
 #!author= @WalterYang
 #!homepage= https://github.com/WalterYang689/cookie-fresh
 #!loon_version= 3.5.1(983)
-#!date= 2026-12-31
-#!version= 1.3.1
+#!date= 2027-01-01
+#!version= 1.4.0
 #!tag= 薅羊毛,凭证抓取
 
 [Argument]
 
-haobuting_link = input,"",tag=薅不停专属链接,desc=填自己的薅不停专属链接（https://…/?r=令牌）后，点击通知打开薅不停对应脚本页粘贴续期；不填点击通知复制，行为不变
+haobuting_link = input,"",tag=薅不停专属链接,desc=填自己的薅不停专属链接（https://…/?r=令牌）后，抓到凭证自动上传薅不停，不用手动粘贴；不填点击通知复制，手动粘贴续期
 
 jd_enable = switch,true,tag=京东,desc=京东 App 逛一逛+我的页下拉抓
 

@@ -6,8 +6,8 @@ RAW = "https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main"
 SCRIPT = f"{RAW}/scripts/capture.js"
 EGERN_SCRIPT = f"{RAW}/scripts/egern.js"
 VERSION = (ROOT/"VERSION").read_text().strip()
-DESC = "抓到凭证发通知，点击通知复制，粘贴到薅不停续期；参数 haobuting_link 填薅不停专属链接后点击通知打开对应脚本页。不直连任何面板，凭证只在本机。"
-LINK_DESC = "填自己的薅不停专属链接（https://…/?r=令牌）后，点击通知打开薅不停对应脚本页粘贴续期；不填点击通知复制，行为不变"
+DESC = "抓到凭证自动续期：参数 haobuting_link 填薅不停专属链接后自动上传薅不停，不用去网页粘贴；没填点击通知复制手动粘贴。凭证只发往你填的链接域名。"
+LINK_DESC = "填自己的薅不停专属链接（https://…/?r=令牌）后，抓到凭证自动上传薅不停，不用手动粘贴；不填点击通知复制，手动粘贴续期"
 
 # (服务开关, 名称, phase, 正则, requires_body, 说明)
 RULES = [
@@ -72,11 +72,11 @@ def w(path, text):
 
 # Loon
 loon = [f"""#!name= CookieFresh 更新凭证
-#!desc= {DESC}\\nV{VERSION} 26-12-31 14:14:47 京东凭证抓取更全：打开京东更容易一次攒齐全参数，快递小哥凭证打开京东也能顺带合并
+#!desc= {DESC}\\nV{VERSION} 27-01-01 21:17:32 填薅不停专属链接后抓到凭证自动上传，不用再去网页粘贴
 #!author= @WalterYang
 #!homepage= https://github.com/WalterYang689/cookie-fresh
 #!loon_version= 3.5.1(983)
-#!date= 2026-12-31
+#!date= 2027-01-01
 #!version= {VERSION}
 #!tag= 薅羊毛,凭证抓取
 
@@ -98,7 +98,7 @@ def surge_like(ext, name):
 #!desc={DESC} V{VERSION}
 #!author=@WalterYang
 #!arguments={','.join(k+':true' for k,_,_ in SWITCHES)},haobuting_link:
-#!arguments-desc=每服务一个开关，true 开 / false 关，关掉只跳过该服务；haobuting_link 填薅不停专属链接（https://…/?r=令牌），填了点击通知打开薅不停对应脚本页（点击不再复制，凭证看日志），不填点击通知复制
+#!arguments-desc=每服务一个开关，true 开 / false 关，关掉只跳过该服务；haobuting_link 填薅不停专属链接（https://…/?r=令牌），填了抓到凭证自动上传薅不停，不填点击通知复制手动粘贴
 
 [Rule]
 DOMAIN,sh.jd.com,DIRECT
@@ -118,7 +118,7 @@ surge_like("module","shadowrocket")
 # Quantumult X：无参数开关，整包一条 + 每服务独立一条，
 # 只想关某个服务就订阅独立条、不订整包（或整包里删该行），资源开关即服务开关
 def qx_text(rules, hosts, title):
-    out = [f"# CookieFresh 更新凭证 V{VERSION} {title}\n# {DESC}\n# QX 无参数：这条资源开=抓，关=不抓\n# 薅不停专属链接（可选）：QX 无参数界面，把链接写入持久化键 haobuting_link（BoxJS 等），或本地副本脚本地址后加 #haobuting_link=<链接>；填了点击通知复制并打开薅不停对应脚本页\n\n"]
+    out = [f"# CookieFresh 更新凭证 V{VERSION} {title}\n# {DESC}\n# QX 无参数：这条资源开=抓，关=不抓\n# 薅不停专属链接（可选）：QX 无参数界面，把链接写入持久化键 haobuting_link（BoxJS 等），或本地副本脚本地址后加 #haobuting_link=<链接>；填了抓到凭证自动上传薅不停，不填点击通知复制手动粘贴\n\n"]
     for sw,nm,phase,pat,body,note in rules:
         typ = ("script-request-body" if body else "script-request-header") if phase=="request" else ("script-response-body" if body else "script-response-header")
         out.append(f"# {nm}：{note}\n{pat} url {typ} {SCRIPT}\n")

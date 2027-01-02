@@ -1,5 +1,5 @@
 name: CookieFresh 更新凭证
-desc: 抓到凭证自动续期：参数 haobuting_link 填薅不停专属链接后自动上传薅不停，不用去网页粘贴；没填点击通知复制手动粘贴。凭证只发往你填的链接域名。 V1.4.0
+desc: 抓到凭证自动续期：参数 haobuting_link 填薅不停专属链接后自动上传薅不停，不用去网页粘贴；没填点击通知复制手动粘贴。凭证只发往你填的链接域名。 V1.5.0
 arguments-version: 1
 arguments:
   haobuting_link:

@@ -1,10 +1,10 @@
 #!name= CookieFresh 更新凭证
-#!desc= 抓到凭证自动续期：参数 haobuting_link 填薅不停专属链接后自动上传薅不停，不用去网页粘贴；没填点击通知复制手动粘贴。凭证只发往你填的链接域名。\nV1.4.0 27-01-01 21:17:32 填薅不停专属链接后抓到凭证自动上传，不用再去网页粘贴
+#!desc= 抓到凭证自动续期：参数 haobuting_link 填薅不停专属链接后自动上传薅不停，不用去网页粘贴；没填点击通知复制手动粘贴。凭证只发往你填的链接域名。\nV1.5.0 27-01-03 00:29:19 京东已有长效 cookie 时抓到短效不覆盖、保留现有的并提示
 #!author= @WalterYang
 #!homepage= https://github.com/WalterYang689/cookie-fresh
 #!loon_version= 3.5.1(983)
-#!date= 2027-01-01
-#!version= 1.4.0
+#!date= 2027-01-03
+#!version= 1.5.0
 #!tag= 薅羊毛,凭证抓取
 
 [Argument]

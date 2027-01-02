@@ -1,4 +1,4 @@
-# CookieFresh 更新凭证 V1.4.0
+# CookieFresh 更新凭证 V1.5.0
 
 抓取各 App 登录凭证续期到薅不停：填了薅不停专属链接自动上传，不用去网页粘贴；没填点击通知复制，再粘贴到薅不停对应脚本详情。支持 27 个服务：平时自动续期的（莱充、名创、T3、飞鹤、晓晓、西亚、歪麦、途虎、海底捞、哈啰、欧普、龙湖、拼多多、朴朴等）自动续期故障时，也能自己抓了上传/粘贴兜底。
 
@@ -6,7 +6,7 @@
 
 ## 订阅链接（按你用的 App 选一个）
 
-| 客户端 | 订阅链接（当前版本 V1.4.0） |
+| 客户端 | 订阅链接（当前版本 V1.5.0） |
 |---|---|
 | Loon | https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/loon/cookie-fresh.lpx |
 | Surge | https://raw.githubusercontent.com/WalterYang689/cookie-fresh/main/surge/cookie-fresh.sgmodule |
@@ -38,6 +38,7 @@ Egern 一键导入：`egern:/modules/new?name=CookieFresh&url=https%3A%2F%2Fraw.
 - Quantumult X 无参数界面，把链接写入持久化键 `haobuting_link`（BoxJS 等工具），或本地副本脚本地址后加 `#haobuting_link=<链接>`。
 - Surge / Egern / Stash / Shadowrocket（小火箭）：自动上传照常；只有上传失败需要手动粘贴时，点击动作单选的客户端点通知打开薅不停，凭证在脚本日志里复制。
 
+京东已有长效 cookie 时抓到短效 cookie 不覆盖、保留现有的，通知会提示建议继续使用现有的，什么都不用做。
 多账号：多数服务切换账号后打开 App 抓一次自动追加，上传/复制装全部账号；锅圈食汇分不清账号，靠插件参数槽位区分（默认槽位 1，第二个账号先把槽位改成 2 再抓）。
 快递小哥 unionId 先在小程序抽奖页抓到缓存，30 分钟内再打开京东 App 抓一次 cookie，会自动对号合并进附带凭证通知复制。
 Stash / 小火箭点击通知复制未经官方确认，复制不到时看脚本日志，凭证完整打印在日志里。

@@ -72,11 +72,11 @@ def w(path, text):
 
 # Loon
 loon = [f"""#!name= CookieFresh 更新凭证
-#!desc= {DESC}\\nV{VERSION} 27-01-01 21:17:32 填薅不停专属链接后抓到凭证自动上传，不用再去网页粘贴
+#!desc= {DESC}\\nV{VERSION} 27-01-03 00:29:19 京东已有长效 cookie 时抓到短效不覆盖、保留现有的并提示
 #!author= @WalterYang
 #!homepage= https://github.com/WalterYang689/cookie-fresh
 #!loon_version= 3.5.1(983)
-#!date= 2027-01-01
+#!date= 2027-01-03
 #!version= {VERSION}
 #!tag= 薅羊毛,凭证抓取
 

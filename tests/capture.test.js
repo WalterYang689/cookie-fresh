@@ -441,3 +441,88 @@ test("没抓齐 pending：不上传、不通知、不塞剪贴板", async () => 
   assert.strictEqual(calls.length, 0);
   assert.strictEqual(notes.length, 0);
 });
+
+// V1.5.0 京东 pt_key 长效保护（Young 2027-01-03 定版）：已有非 app 开头长效 + 新抓 app 开头短效不覆盖
+const jdSeed = (entries) => ({ jd_data: JSON.stringify(entries.map(([pin, pt]) =>
+  ({ pin, value: `pt_key=${pt};pt_pin=${pin};` }))) });
+const appPtReq = (cookie) => jdNativeReq("", { Cookie: cookie });
+
+test("本地长效保护：旧 AAJ + 新 app 短效，上传段仍 AAJ、设备字段照常更新、多账号计数不乱", async () => {
+  const calls = [];
+  const store = jdSeed([["jd_testpin", "AAJlongkey123456"], ["jd_otherpin", "app_otherkey123456"]]);
+  const { notes, logs } = await runCapture({ $loon: "3.5.1", $argument: { haobuting_link: LINK },
+    $httpClient: okHttp(calls),
+    $request: appPtReq("pt_key=app_openShort123456;pt_pin=jd_testpin;") }, store);
+  assert.strictEqual(calls.length, 1);
+  const segment = JSON.parse(calls[0].body).segment;
+  assert.ok(segment.includes("pt_key=AAJlongkey123456;"), segment);
+  assert.ok(!segment.includes("app_openShort123456"), segment);
+  assert.ok(segment.includes("pt_pin=jd_otherpin"), segment);
+  assert.ok(segment.includes("uuid=0123456789abcdef0123456789abcdef;"), segment);
+  const n = notes.find((x) => x.t === "京东凭证已保留长效 cookie");
+  assert.ok(n, JSON.stringify(notes));
+  assert.strictEqual(n.b, "账号：…tpin（共 2 个账号）\n状态：现有的是长效 cookie，未用本次短效覆盖\n处理：建议继续使用现有的");
+  assert.strictEqual(n.o.clipboard, "");
+  assert.ok(!n.o.openUrl);
+  assert.ok(logs.join("\n").includes("已保留现有的未覆盖"), logs.join("\n"));
+  assert.ok(store.jd_data.includes("AAJlongkey123456") && !store.jd_data.includes("app_openShort123456"));
+});
+
+test("服务端 kept_long：通知保留口径，同值再抓不被去重吞成无变化", async () => {
+  const calls = []; const store = {};
+  const http = { get: (o, cb) => cb("offline"), post: (o, cb) => {
+    calls.push(o); cb(null, { status: 200 }, JSON.stringify({ result: "kept_long",
+      message: "现有的是长效 cookie，已保留未覆盖；本次的是短效 cookie，建议继续使用现有的。" })); } };
+  const req = { ...jdReq, headers: { ...jdReq.headers,
+    Cookie: "pt_key=app_openShort123456;pt_pin=jd_testpin;" } };
+  const r1 = await runCapture({ $loon: "3.5.1", $request: req,
+    $argument: { haobuting_link: LINK }, $httpClient: http }, store);
+  const n1 = r1.notes.find((x) => x.t === "京东凭证已保留长效 cookie");
+  assert.ok(n1, JSON.stringify(r1.notes));
+  assert.match(n1.b, /状态：现有的是长效 cookie，未用本次短效覆盖\n处理：建议继续使用现有的/);
+  assert.strictEqual(n1.o.clipboard, "");
+  // 60 秒通知合并窗口过后同值再抓：不重复上传，但仍报 kept_long 而非无变化
+  for (const k of Object.keys(store)) if (k.includes("_ck_notice_")) store[k] = "0";
+  const r2 = await runCapture({ $loon: "3.5.1", $request: req,
+    $argument: { haobuting_link: LINK }, $httpClient: http }, store);
+  assert.strictEqual(calls.length, 1, "同值不重复上传");
+  assert.ok(r2.notes.some((x) => x.t === "京东凭证已保留长效 cookie"), JSON.stringify(r2.notes));
+  assert.ok(!r2.notes.some((x) => /无变化/.test(x.t + x.b)), JSON.stringify(r2.notes));
+});
+
+test("旧 app 短效 + 新 app 短效：正常覆盖上传", async () => {
+  const calls = [];
+  const store = jdSeed([["jd_testpin", "app_oldkey1234567"]]);
+  const { notes } = await runCapture({ $loon: "3.5.1", $argument: { haobuting_link: LINK },
+    $httpClient: okHttp(calls),
+    $request: appPtReq("pt_key=app_newkey1234567;pt_pin=jd_testpin;") }, store);
+  const segment = JSON.parse(calls[0].body).segment;
+  assert.ok(segment.includes("pt_key=app_newkey1234567;"), segment);
+  assert.ok(!segment.includes("app_oldkey1234567"), segment);
+  assert.ok(notes.some((x) => x.t === "京东凭证已自动上传"), JSON.stringify(notes));
+});
+
+test("本地长效保护不影响 wskey 静默上传", async () => {
+  const calls = [];
+  const wskey = "AAJ" + "a".repeat(93);
+  const store = jdSeed([["jd_testpin", "AAJlongkey123456"]]);
+  const { notes } = await runCapture({ $loon: "3.5.1", $argument: { haobuting_link: LINK },
+    $httpClient: okHttp(calls),
+    $request: appPtReq(`pt_key=app_openShort123456;pt_pin=jd_testpin;pin=jd_testpin;wskey=${wskey};`) }, store);
+  assert.strictEqual(calls.length, 2, "主凭证 + wskey 各一次");
+  assert.ok(calls.some((c) => JSON.parse(c.body).segment.includes(`wskey=${wskey}`)));
+  assert.ok(calls.every((c) => !JSON.parse(c.body).segment.includes("app_openShort123456")));
+  assert.ok(notes.some((x) => x.t === "京东凭证已保留长效 cookie"), JSON.stringify(notes));
+  assert.ok(notes.every((x) => !/wskey/.test(x.t + x.b)), JSON.stringify(notes));
+});
+
+test("没填链接本地长效保护：剪贴板是保留的长效段，不给短效段粘贴覆盖", async () => {
+  const store = jdSeed([["jd_testpin", "AAJlongkey123456"]]);
+  const { notes } = await runCapture({ $loon: "3.5.1", $argument: {},
+    $request: appPtReq("pt_key=app_openShort123456;pt_pin=jd_testpin;") }, store);
+  const n = notes.find((x) => x.o && x.o.clipboard);
+  assert.ok(n, JSON.stringify(notes));
+  assert.strictEqual(n.t, "京东凭证已抓到");
+  assert.ok(n.o.clipboard.includes("pt_key=AAJlongkey123456;"), n.o.clipboard);
+  assert.ok(!n.o.clipboard.includes("app_openShort123456"), n.o.clipboard);
+});

@@ -53,10 +53,10 @@ export default async function (ectx) {
     globalThis.$httpClient = { get: httpCall("get"), post: httpCall("post") };
     globalThis.$done = () => doneResolve();
 /*
-CookieFresh 更新凭证（公开版）V1.4.0
+CookieFresh 更新凭证（公开版）V1.5.0
 作者：@WalterYang
-更新时间：2027-01-01
-更新内容：填薅不停专属链接后抓到凭证自动上传薅不停，不用再去网页粘贴；没填链接才点击通知复制手动粘贴
+更新时间：2027-01-03
+更新内容：京东已有长效 cookie 时抓到短效 cookie 不覆盖、保留现有的并提示建议继续使用现有的
 
 插件参数 haobuting_link 填自己的薅不停专属链接（https://…/?r=令牌）后，抓到凭证自动上传到薅不停续期，通知只报状态；上传失败才提示点击通知复制、手动粘贴兜底。
 不填链接：抓到凭证发通知，点击通知复制，再粘贴到薅不停对应脚本详情里续期。
@@ -324,8 +324,10 @@ function uploadReason(text, token) {
     return t.slice(0, 60) || "网络连不上薅不停";
 }
 
-//上传一段凭证；返回 {state: uploaded|unchanged|failed|nolink|invalid, reason}
-//去重：同服务同值指纹+令牌指纹上次成功过不重复传；失败同值 60 秒内不重试
+//上传一段凭证；返回 {state: uploaded|unchanged|kept_long|failed|nolink|invalid, reason}
+//去重：同服务同值指纹+令牌指纹上次成功过不重复传；失败同值 60 秒内不重试；
+//服务端 kept_long（已有长效、未用本次短效覆盖）单独记状态，同值再抓仍报 kept_long，
+//不被普通成功去重吞成「无变化」（通知 60 秒合并照旧防刷屏）
 async function uploadSegment(service, segment) {
     const link = haobutingLink(service.id);
     if (link.invalid) return { state: "invalid" };
@@ -338,6 +340,7 @@ async function uploadSegment(service, segment) {
     const key = `${service.envName}_ck_upload`;
     const saved = parseJson($.getdata(key)) || {};
     if (saved.print === print && saved.tokenPrint === tokenPrint) {
+        if (saved.state === "kept_long") return { state: "kept_long" };
         if (saved.ok) return { state: "unchanged" };
         if (Date.now() - Number(saved.at || 0) < 60 * 1000)
             return { state: "failed", reason: saved.reason || "刚刚上传失败，稍后再试", throttled: true };
@@ -362,6 +365,11 @@ async function uploadSegment(service, segment) {
         }
     }
     const json = parseJson(res.body) || {};
+    //服务端已有长效 cookie、没用本次短效覆盖：不是失败，也不算上传完成
+    if (res.status >= 200 && res.status < 300 && json.result === "kept_long") {
+        $.setdata(JSON.stringify({ print, tokenPrint, at: Date.now(), ok: false, state: "kept_long" }), key);
+        return { state: "kept_long", reason: uploadReason(json.message, link.token) };
+    }
     const rejected = json.error || json.result === "invalid" || json.result === "not_allowed";
     if (res.status >= 200 && res.status < 300 && !rejected) {
         $.setdata(JSON.stringify({ print, tokenPrint, at: Date.now(), ok: true }), key);
@@ -1001,8 +1009,14 @@ const SERVICES = [
             if (!ws && wskeyOnly) ws = { pin: ptPin, wskey: wskeyOnly };
             const oldEntry = c.oldList.find((e) => e.pin === ptPin);
             const fields = oldEntry ? parseJdFields(oldEntry.value) : {};
-            fields.pt_key = ptKey;
+            //长效保护（Young 2027-01-03 定版）：本机已有非 app 开头的长效 pt_key，
+            //本次抓到 app 开头的短效时不覆盖 pt_key、保留现有的，设备字段照常合并更新；
+            //逐 pin 判定，其他账号不受影响。服务端另有同口径兜底（kept_long）
+            const oldPtKey = jdClean(fields.pt_key || "");
+            const jdKeptLong = oldPtKey.length >= 10 && !oldPtKey.startsWith("app") && ptKey.startsWith("app");
+            fields.pt_key = jdKeptLong ? oldPtKey : ptKey;
             fields.pt_pin = ptPin;
+            if (jdKeptLong) $.log(`${icon("info")} 京东现有的是长效 cookie，本次抓到的是短效 cookie，已保留现有的未覆盖，建议继续使用现有的（账号 ${jdLabel(ptPin)}）`);
             const ua = String(c.headers["user-agent"] || "").trim();
             const native = ua.startsWith("jdapp;");
             const extraExtras = [];
@@ -1074,7 +1088,7 @@ const SERVICES = [
                 wsMissing ? "还差 wskey，进我的页下拉" : ""].filter(Boolean).join("；");
             jdParamChecklist(ptPin, fields, ws);
             //hint 是纯状态说明，是否没攒齐单独用 incomplete 标记，通知口径据此判断
-            return { entry: { pin: ptPin, value: serializeJdFields(fields) }, label: jdLabel(ptPin), notifyLabel: ptPin, hint, jdMissing: missing, incomplete: missing.length > 0, jdWskeyPin: ws ? ws.pin : "", extraExtras };
+            return { entry: { pin: ptPin, value: serializeJdFields(fields) }, label: jdLabel(ptPin), notifyLabel: ptPin, hint, jdMissing: missing, incomplete: missing.length > 0, jdKeptLong, jdWskeyPin: ws ? ws.pin : "", extraExtras };
         }
     },
     {
@@ -2623,12 +2637,19 @@ function noticeMerged(service, state, label) {
     return false;
 }
 
-//按上传结果发主通知：成功只报状态，失败才提示粘贴兜底，没填链接提示复制粘贴
-async function notifyUploadResult(service, label, count, up, pasteValue, hint) {
-    if (noticeMerged(service, up.state, label)) return;
+//按上传结果发主通知：成功只报状态，失败才提示粘贴兜底，没填链接提示复制粘贴。
+//keptLong=本地已保留长效 pt_key：上传成功/无变化也按保留口径报，不报「上传完成」误导；
+//上传失败/没填链接/链接不对保留原口径，pasteValue 里已是保留后的长效段，不会把短效段给人粘贴覆盖
+async function notifyUploadResult(service, label, count, up, pasteValue, hint, keptLong) {
+    const state = up.state === "kept_long"
+        || (keptLong && (up.state === "uploaded" || up.state === "unchanged")) ? "kept_long" : up.state;
+    if (noticeMerged(service, state, label)) return;
     const account = `账号：${label}${count > 1 ? `（共 ${count} 个账号）` : ""}`;
-    const hintLine = hint && up.state !== "uploaded" ? `提示：${hint}` : "";
-    if (up.state === "uploaded") {
+    const hintLine = hint && state !== "uploaded" && state !== "kept_long" ? `提示：${hint}` : "";
+    if (state === "kept_long") {
+        await notifyCard(service, `${service.name}凭证已保留长效 cookie`,
+            [account, "状态：现有的是长效 cookie，未用本次短效覆盖", "处理：建议继续使用现有的"], "", "clear");
+    } else if (up.state === "uploaded") {
         await notifyCard(service, `${service.name}凭证已自动上传`,
             [account, "状态：上传完成"], "", "clear");
     } else if (up.state === "unchanged") {
@@ -2653,7 +2674,7 @@ async function uploadWskeyExtras(service, result) {
         if (extra.envName !== "JD_WSCK") continue;
         const up = await uploadSegment(service, String(extra.value));
         if (up.state === "uploaded") $.log(`${icon("success")} ${service.name}附带凭证已自动上传薅不停`);
-        else if (up.state === "unchanged") $.log(`${icon("info")} ${service.name}附带凭证无变化，已是最新`);
+        else if (up.state === "unchanged" || up.state === "kept_long") $.log(`${icon("info")} ${service.name}附带凭证无变化，已是最新`);
         else if (up.state === "failed") $.log(`${icon("warn")} ${service.name}附带凭证自动上传失败：${up.reason}，下次抓到再传`);
     }
 }
@@ -2767,7 +2788,7 @@ async function run() {
         if (extra && extra.envName === "JD_WSCK") {
             const up = await uploadSegment(service, String(extra.value));
             $.log(up.state === "uploaded" ? `${icon("success")} ${service.name}附带凭证已自动上传薅不停（账号 ${result.label}）`
-                : up.state === "unchanged" ? `${icon("info")} ${service.name}附带凭证无变化，已是最新（账号 ${result.label}）`
+                : up.state === "unchanged" || up.state === "kept_long" ? `${icon("info")} ${service.name}附带凭证无变化，已是最新（账号 ${result.label}）`
                 : up.state === "failed" ? `${icon("warn")} ${service.name}附带凭证自动上传失败：${up.reason}（账号 ${result.label}）`
                 : `${icon("info")} ${service.name}附带凭证已抓到（账号 ${result.label}），点击通知复制后粘贴续期`);
             await notifyUploadResult(service, result.label, 1, up, String(extra.value), "");
@@ -2837,13 +2858,15 @@ async function run() {
     const pasteValue = service.serializePaste(pasteEntries);
     const up = await uploadSegment(service, pasteValue);
     await uploadWskeyExtras(service, result);
-    $.log(up.state === "uploaded" ? `${icon("success")} ${service.name}凭证已自动上传薅不停（${service.envName}，账号 ${label}，共 ${pasteEntries.length} 个账号）`
+    $.log(up.state === "kept_long" || (result.jdKeptLong && (up.state === "uploaded" || up.state === "unchanged"))
+        ? `${icon("info")} ${service.name}现有的是长效 cookie，已保留未覆盖；本次的是短效 cookie，建议继续使用现有的（账号 ${label}，共 ${pasteEntries.length} 个账号）`
+        : up.state === "uploaded" ? `${icon("success")} ${service.name}凭证已自动上传薅不停（${service.envName}，账号 ${label}，共 ${pasteEntries.length} 个账号）`
         : up.state === "unchanged" ? `${icon("info")} ${service.name}凭证无变化，已是最新，不重复上传（账号 ${label}）`
         : up.state === "failed" ? `${icon("warn")} ${service.name}凭证自动上传失败：${up.reason}（账号 ${label}），点击通知复制后手动粘贴兜底`
         : up.state === "invalid" ? `${icon("warn")} ${service.name}凭证已抓到（账号 ${label}），专属链接格式不对未自动上传，点击通知复制后粘贴续期`
         : `${icon("success")} ${service.name}凭证已抓到（${service.envName}，账号 ${label}，共 ${pasteEntries.length} 个账号），未配置专属链接，点击通知复制后粘贴续期`);
     await notifyExtras(service, result);
-    await notifyUploadResult(service, label, pasteEntries.length, up, pasteValue, result.hint || "");
+    await notifyUploadResult(service, label, pasteEntries.length, up, pasteValue, result.hint || "", !!result.jdKeptLong);
 }
 
 (async () => {
